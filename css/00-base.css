@@ -1,0 +1,226 @@
+/* ==========================================================================
+   WAVE ADVENTURE – Petualangan Dunia Gelombang
+   Art Direction: 2D Hand-Drawn Cartoon, Wooden UI, Cream Panels, Pastel Palette
+   ========================================================================== */
+
+:root {
+  --ink: #3b2314;
+  --ink-soft: #5c3c28;
+  --cream: #fdf5e2;
+  --cream-light: #fffaf0;
+  --cream-dark: #ecdcb9;
+  --wood-top: #b87642;
+  --wood-mid: #9c5d2f;
+  --wood-bot: #7d451e;
+  --wood-sub-top: #e2b87e;
+  --wood-sub-bot: #c89658;
+
+  --green-top: #6cc258;
+  --green-bot: #479639;
+  --amber-top: #f8b846;
+  --amber-bot: #df8b1a;
+  --blue-top: #5ab0f2;
+  --blue-bot: #357fc7;
+  --mint-bg: #dff6e4;
+  --sky-box: #eaf4fe;
+
+  --border-thick: 3px solid var(--ink);
+  --border-med: 2.5px solid var(--ink);
+  --shadow-ui: 0 5px 0 rgba(59, 35, 20, 0.25);
+  --shadow-btn: 0 4px 0 var(--ink);
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  --font-display: 'Fredoka', 'Trebuchet MS', 'Comic Sans MS', sans-serif;
+  --font-body: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: #7bc7f5;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   SCENES & TRANSITIONS
+   ========================================================================== */
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.scene--active {
+  display: flex;
+  opacity: 1;
+}
+
+.scene-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+/* ==========================================================================
+   SHARED CARTOON UI SURFACES
+   ========================================================================== */
+.cream-card {
+  background: linear-gradient(180deg, var(--cream-light) 0%, var(--cream) 100%);
+  border: var(--border-thick);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 6px 0 rgba(59, 35, 20, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+}
+
+.cream-bar {
+  background: linear-gradient(180deg, var(--cream-light) 0%, var(--cream) 100%);
+  border: var(--border-thick);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 0 rgba(59, 35, 20, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+}
+
+.wood-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 18px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.3px;
+  color: #fffaf0;
+  text-shadow: 0 2px 0 var(--ink);
+  background: linear-gradient(180deg, var(--wood-top) 0%, var(--wood-mid) 55%, var(--wood-bot) 100%);
+  border: var(--border-med);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(59, 35, 20, 0.35), inset 0 2px 0 rgba(255, 224, 180, 0.35);
+}
+
+/* ==========================================================================
+   CARTOON BUTTONS
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 22px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.4px;
+  border: var(--border-thick);
+  border-radius: 14px;
+  box-shadow: var(--shadow-btn), inset 0 3px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.42);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+  box-shadow: 0 2px 0 rgba(59, 35, 20, 0.4);
+}
+
+.btn--green {
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(40, 88, 30, 0.85);
+  background: linear-gradient(180deg, var(--green-top) 0%, var(--green-bot) 100%);
+}
+
+.btn--amber {
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.7);
+  background: linear-gradient(180deg, var(--amber-top) 0%, var(--amber-bot) 100%);
+}
+
+.btn--cream {
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--cream-light) 0%, var(--cream-dark) 100%);
+}
+
+.btn--blue {
+  color: #ffffff;
+  text-shadow: 0 2px 0 rgba(28, 72, 120, 0.85);
+  background: linear-gradient(180deg, var(--blue-top) 0%, var(--blue-bot) 100%);
+}
+
+.btn--lg {
+  padding: 14px 28px;
+  font-size: 1.18rem;
+  border-radius: 16px;
+}
+
+.btn--sm {
+  padding: 7px 14px;
+  font-size: 0.9rem;
+  border-width: 2.5px;
+  border-radius: 11px;
+  box-shadow: 0 3px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn--xs {
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  border-width: 2px;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.btn--icon {
+  padding: 7px 11px;
+  min-width: 40px;
+  border-width: 2.5px;
+  border-radius: 11px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.btn--block {
+  width: 100%;
+}

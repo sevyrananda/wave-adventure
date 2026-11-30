@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7FD1FF" />
+      <stop offset="55%" stop-color="#4AA3E8" />
+      <stop offset="100%" stop-color="#2D6FB8" />
+    </linearGradient>
+    <linearGradient id="woodFrame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D49557" />
+      <stop offset="55%" stop-color="#B06F39" />
+      <stop offset="100%" stop-color="#844B20" />
+    </linearGradient>
+    <linearGradient id="waveGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE27A" />
+      <stop offset="50%" stop-color="#F8B846" />
+      <stop offset="100%" stop-color="#E38919" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Wooden Badge Frame -->
+  <rect x="2.5" y="2.5" width="59" height="59" rx="15" fill="url(#woodFrame)" stroke="#3B2314" stroke-width="3.5" />
+
+  <!-- Inner Sky Window -->
+  <rect x="7.5" y="7.5" width="49" height="49" rx="10.5" fill="url(#bgSky)" stroke="#3B2314" stroke-width="2.5" />
+
+  <!-- Subtle Equilibrium Dashed Axis -->
+  <line x1="12" y1="33" x2="52" y2="33" stroke="#FDF5E2" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="3.5 3.5" stroke-linecap="round" />
+
+  <!-- Soft Lower Seafoam / Shadow Wave -->
+  <path
+    d="M11 38 C 17 24, 24 24, 32 38 C 40 52, 47 52, 53 38"
+    fill="none"
+    stroke="#1E4D82"
+    stroke-opacity="0.35"
+    stroke-width="6.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Main Sine Wave: Dark Ink Outline -->
+  <path
+    d="M11 33 C 17 15, 25 15, 32 33 C 39 51, 47 51, 53 33"
+    fill="none"
+    stroke="#3B2314"
+    stroke-width="10.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Main Sine Wave: Golden Rope / Energy Fill -->
+  <path
+    d="M11 33 C 17 15, 25 15, 32 33 C 39 51, 47 51, 53 33"
+    fill="none"
+    stroke="url(#waveGold)"
+    stroke-width="6"
+    stroke-linecap="round"
+  />
+
+  <!-- Crisp Specular Highlight on Crest -->
+  <path
+    d="M15.5 23.5 C 18.5 18.5, 23 18.5, 26.2 22.8"
+    fill="none"
+    stroke="#FFFDF5"
+    stroke-opacity="0.8"
+    stroke-width="2"
+    stroke-linecap="round"
+  />
+
+  <!-- Adventure Sparkle Star -->
+  <path
+    d="M46.5 14 L48 18 L52 19.5 L48 21 L46.5 25 L45 21 L41 19.5 L45 18 Z"
+    fill="#FFF8DC"
+    stroke="#3B2314"
+    stroke-width="1.3"
+    stroke-linejoin="round"
+  />
+</svg>

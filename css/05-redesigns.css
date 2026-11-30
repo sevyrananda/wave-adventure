@@ -1,0 +1,588 @@
+/* ==========================================================================
+   MODERN 2D ADVENTURE HOME SCREEN REDESIGN (2-COLUMN ASYMMETRIC STAGE)
+   ========================================================================== */
+.home-wave-ribbon {
+  stroke-dasharray: 28 14;
+  animation: waveRibbonFlow 6s linear infinite;
+}
+
+.home-wave-ribbon--2 {
+  animation-duration: 9s;
+  animation-direction: reverse;
+}
+
+@keyframes waveRibbonFlow {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -168;
+  }
+}
+
+.home-sparkles {
+  animation: sparkleFloat 4s ease-in-out infinite alternate;
+}
+
+@keyframes sparkleFloat {
+  from {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+
+  to {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+}
+
+.home-stage-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 32px 24px;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.56fr) minmax(520px, 1.44fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.home-hub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  max-width: 780px;
+  justify-self: center;
+}
+
+.home-hub-sign {
+  width: 100%;
+}
+
+.home-hub-sign .wood-sign-svg {
+  width: min(760px, 100%);
+}
+
+.home-feature-card {
+  width: 100%;
+  max-width: 720px;
+  padding: 22px 30px;
+  background: rgba(255, 248, 231, 0.95);
+  backdrop-filter: blur(4px);
+  border: 3px solid #2C1E16;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 #2C1E16, inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.home-pill-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.home-mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 15px;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #2C1E16;
+  border: 2.2px solid #2C1E16;
+  border-radius: 999px;
+}
+
+.home-mini-badge--mint {
+  background: #dcf5e2;
+}
+
+.home-mini-badge--amber {
+  background: #fcecc4;
+}
+
+.home-mini-badge--sky {
+  background: #dceeff;
+}
+
+.home-feature-text {
+  font-size: 1.24rem;
+  font-weight: 800;
+  line-height: 1.48;
+  color: #4a3121;
+}
+
+.home-feature-text strong {
+  color: #2C1E16;
+}
+
+.home-action-deck {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.home-hero-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+
+.home-btn--hero {
+  flex: 1;
+  gap: 12px;
+  padding: 20px 28px;
+  font-size: 1.45rem;
+  letter-spacing: 0.9px;
+  animation: heroCtaPulse 2.8s ease-in-out infinite;
+}
+
+.home-btn--restart {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 18px 20px;
+  font-size: 1.12rem;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.home-btn--hero .ui-ico {
+  width: 24px;
+  height: 24px;
+}
+
+@keyframes heroCtaPulse {
+
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.06);
+  }
+}
+
+.home-sub-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 0.95fr;
+  gap: 14px;
+}
+
+.home-sub-grid .home-btn {
+  gap: 8px;
+  padding: 16px 14px;
+  font-size: 1.14rem;
+}
+
+.home-sub-grid .ui-ico {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 860px) {
+  .home-stage-grid {
+    grid-template-columns: 1fr;
+    padding: 0 18px 20px;
+  }
+
+  .home-hero-spacer {
+    display: none;
+  }
+
+  .home-sub-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+}
+
+/* ==========================================================================
+   SCENE 3 REDESIGN: VISUAL-NOVEL INTRO WITH LIVE WAVE DEMO & SPEECH BUBBLE
+   ========================================================================== */
+.intro-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 0 10px;
+}
+
+.intro-story-column {
+  width: min(700px, 66vw);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.intro-visual-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.intro-visual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.intro-visual-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #1b4f82;
+  background: #dff0ff;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+
+.intro-demo-frame {
+  width: 100%;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #bce5ff;
+}
+
+.intro-demo-frame canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dialog-panel--bubble {
+  position: relative;
+  max-width: 100%;
+  padding: 20px 24px 18px;
+  gap: 10px;
+}
+
+.dialog-panel--bubble .dialog-text {
+  min-height: 54px;
+  font-size: 1.02rem;
+}
+
+.dialog-actions-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Ekor balon dialog kartun menunjuk ke karakter di kiri */
+.bubble-tail {
+  position: absolute;
+  left: -16px;
+  top: 46px;
+  width: 24px;
+  height: 24px;
+  background: var(--cream-light);
+  border-left: 3px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  transform: rotate(45deg);
+  border-bottom-left-radius: 5px;
+}
+
+@media (max-width: 860px) {
+  .intro-stage {
+    justify-content: center;
+  }
+
+  .intro-story-column {
+    width: 100%;
+  }
+
+  .bubble-tail {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   KATEX INLINE FORMULA POLISH & FULL-WIDTH ENERGY CARD
+   ========================================================================== */
+.formula-item--full {
+  grid-column: 1 / -1;
+}
+
+.js-katex-auto .katex {
+  font-size: 1.02em;
+  line-height: 1.2;
+}
+
+.formula-tag .js-katex-auto .katex {
+  font-size: 0.96em;
+}
+
+.mission-target-box .js-katex-auto .katex,
+.mission-hint-text .js-katex-auto .katex,
+.sim-info-box .js-katex-auto .katex,
+.result-box .js-katex-auto .katex,
+.tour-desc .js-katex-auto .katex {
+  font-size: 1.04em;
+  vertical-align: -0.04em;
+}
+
+/* Grid kartu Materi otomatis jadi 2x2 seimbang saat berjumlah 4 kartu */
+.edu-visual-grid:has(.edu-vcard:nth-child(4)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Custom 2D Cartoon Tooltip (menggantikan tooltip hitam bawaan browser) */
+.app-tooltip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 290px;
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.42;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fffdf4 0%, #f9eccb 100%);
+  border: 2.2px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 4px 0 rgba(44, 30, 22, 0.85), 0 8px 18px rgba(44, 30, 22, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.app-tooltip--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Credit Pembuat di Pojok Kanan Bawah Home */
+.home-credit-pill {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  z-index: 4;
+  padding: 6px 14px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(24, 38, 22, 0.45);
+  backdrop-filter: blur(3px);
+  border: 1.2px solid white;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(44, 30, 22, 0.8);
+  text-shadow: 0 2px 4px rgba(44, 30, 22, 0.72), 0 0 2px rgba(44, 30, 22, 0.6);
+  letter-spacing: 0.3px;
+}
+
+/* Kartu Langkah Modal Cara Bermain (Palet Krem Bersih & Scannable) */
+.howto-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.howto-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--cream-light);
+  border: 2px solid rgba(44, 30, 22, 0.35);
+  border-radius: 13px;
+}
+
+.howto-card-ico {
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.howto-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.howto-card-body strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.howto-card-body p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.howto-key {
+  display: inline-block;
+  padding: 0 7px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: #f5e6c4;
+  border: 1.6px solid var(--ink);
+  border-radius: 7px;
+  box-shadow: 0 1.5px 0 rgba(44, 30, 22, 0.7);
+  vertical-align: 0.04em;
+}
+
+/* Desain Baru Modal Tentang Game */
+.about-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #dff3ff 0%, #f4fbff 68%, #daf2c8 100%);
+  border: 2.4px solid var(--ink);
+  border-radius: 16px;
+}
+
+.about-banner-char {
+  width: 78px;
+  height: 112px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 0 rgba(44, 30, 22, 0.22));
+}
+
+.about-banner-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.about-pill-tag {
+  align-self: flex-start;
+  padding: 2px 10px;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1f5c2d;
+  background: #dff6e4;
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+  margin-bottom: 2px;
+}
+
+.about-banner-info h3 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.about-tagline {
+  font-size: 0.84rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+.about-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.about-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 9px 8px;
+  background: var(--cream-light);
+  border: 2px solid rgba(44, 30, 22, 0.35);
+  border-radius: 12px;
+}
+
+.about-stat strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.about-stat span {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+}
+
+.about-meta-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 14px;
+  background: var(--cream-light);
+  border: 2px solid rgba(44, 30, 22, 0.35);
+  border-radius: 12px;
+}
+
+.about-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.about-meta-label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.about-meta-val {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.about-tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Aksesibilitas: kurangi animasi jika pengguna mengaktifkan prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

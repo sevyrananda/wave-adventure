@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WAVE ADVENTURE – Petualangan Dunia Gelombang</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta name="theme-color" content="#4AA3E8" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/00-base.css" />
+  <link rel="stylesheet" href="css/01-scenes.css" />
+  <link rel="stylesheet" href="css/02-simulation.css" />
+  <link rel="stylesheet" href="css/03-modals.css" />
+  <link rel="stylesheet" href="css/04-features.css" />
+  <link rel="stylesheet" href="css/05-redesigns.css" />
+</head>
+
+<body>
+  <!-- Inline SVG UI Icon Sprite Sheet (Crisp Vector Icons, No Emoticons) -->
+  <div id="svg-icons-mount" hidden></div>
+
+  <div id="app" class="app-shell">
+    <!-- =========================================================
+         SCENE 1: TITLE SCREEN (MODERN 2D ADVENTURE HERO STAGE)
+         ========================================================= -->
+    <section id="scene-title" class="scene scene--active" aria-label="Layar Judul Wave Adventure">
+      <canvas id="title-canvas" class="title-canvas-hidden" aria-hidden="true"></canvas>
+
+      <!-- Full-Screen Sunlit 2D Adventure World SVG -->
+      <div id="home-bg-mount" aria-hidden="true"></div>
+
+      <!-- Layout 2 Kolom Modern: Kiri Ruang Hero, Kanan Hub Menu Petualangan -->
+      <div class="home-stage-grid">
+        <div class="home-hero-spacer" aria-hidden="true"></div>
+
+        <div class="home-hub">
+          <!-- Emblem Judul Kayu Gantung -->
+          <header class="wood-sign-wrapper home-hub-sign">
+            <svg class="wood-sign-svg" viewBox="0 0 640 232" role="img"
+              aria-label="WAVE ADVENTURE – Petualangan Dunia Gelombang">
+              <defs>
+                <linearGradient id="woodMainGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#CC8B50" />
+                  <stop offset="52%" stop-color="#B67A45" />
+                  <stop offset="100%" stop-color="#8B5427" />
+                </linearGradient>
+                <linearGradient id="woodSubGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FDF3D7" />
+                  <stop offset="100%" stop-color="#E7CFA0" />
+                </linearGradient>
+                <radialGradient id="boltGrad" cx="35%" cy="35%" r="65%">
+                  <stop offset="0%" stop-color="#E3E8ED" />
+                  <stop offset="100%" stop-color="#7F8A94" />
+                </radialGradient>
+              </defs>
+
+              <!-- Dua Tali Tambang Gantung -->
+              <g stroke="#2C1E16" stroke-width="3" stroke-linecap="round">
+                <rect x="92" y="-8" width="16" height="68" rx="4" fill="#B8834C" />
+                <line x1="93" y1="10" x2="107" y2="18" stroke-width="2.2" />
+                <line x1="93" y1="26" x2="107" y2="34" stroke-width="2.2" />
+                <line x1="93" y1="42" x2="107" y2="50" stroke-width="2.2" />
+                <rect x="532" y="-8" width="16" height="68" rx="4" fill="#B8834C" />
+                <line x1="533" y1="10" x2="547" y2="18" stroke-width="2.2" />
+                <line x1="533" y1="26" x2="547" y2="34" stroke-width="2.2" />
+                <line x1="533" y1="42" x2="547" y2="50" stroke-width="2.2" />
+              </g>
+
+              <!-- Bayangan + Papan Kayu Organik Penuh -->
+              <path
+                d="M22,60 Q320,50 618,60 C632,62 636,76 632,96 L637,114 C638,134 630,152 616,158 Q320,168 24,158 C10,152 4,134 7,114 L2,96 C1,76 10,62 22,60 Z"
+                fill="#2C1E16" opacity="0.28" transform="translate(0, 7)" />
+              <path
+                d="M22,56 Q320,46 618,56 C632,58 636,72 632,92 L637,110 C638,130 630,148 616,154 Q320,164 24,154 C10,148 4,130 7,110 L2,92 C1,72 10,58 22,56 Z"
+                fill="url(#woodMainGrad)" stroke="#2C1E16" stroke-width="3.8" stroke-linejoin="round" />
+              <path d="M36,66 Q320,58 604,66" fill="none" stroke="#E0A56E" stroke-width="3.5" stroke-linecap="round"
+                opacity="0.65" />
+              <path d="M30,146 Q320,155 610,146" fill="none" stroke="#6E3E18" stroke-width="3" stroke-linecap="round"
+                opacity="0.5" />
+
+              <!-- 4 Baut Logam -->
+              <g stroke="#2C1E16" stroke-width="2.4">
+                <circle cx="100" cy="60" r="10" fill="url(#boltGrad)" />
+                <line x1="94" y1="65" x2="106" y2="55" />
+                <circle cx="540" cy="60" r="10" fill="url(#boltGrad)" />
+                <line x1="534" y1="65" x2="546" y2="55" />
+                <circle cx="100" cy="152" r="10" fill="url(#boltGrad)" />
+                <line x1="94" y1="157" x2="106" y2="147" />
+                <circle cx="540" cy="152" r="10" fill="url(#boltGrad)" />
+                <line x1="534" y1="157" x2="546" y2="147" />
+              </g>
+
+              <!-- Teks Judul Besar & Tegas -->
+              <text x="320" y="128" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700"
+                font-size="66" letter-spacing="1.8" fill="#2C1E16" stroke="#2C1E16" stroke-width="13"
+                stroke-linejoin="round" transform="translate(0, 4)">WAVE ADVENTURE</text>
+              <text x="320" y="128" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700"
+                font-size="66" letter-spacing="1.8" fill="#FFFDF7" stroke="#2C1E16" stroke-width="8.5"
+                paint-order="stroke" stroke-linejoin="round">WAVE ADVENTURE</text>
+
+              <!-- Sub-papan Krem Besar -->
+              <g stroke="#2C1E16" stroke-width="2.8">
+                <rect x="150" y="148" width="10" height="28" rx="3" fill="#B67A45" />
+                <rect x="480" y="148" width="10" height="28" rx="3" fill="#B67A45" />
+              </g>
+              <rect x="110" y="168" width="420" height="52" rx="13" fill="#2C1E16" opacity="0.24"
+                transform="translate(0, 4)" />
+              <rect x="110" y="168" width="420" height="52" rx="13" fill="url(#woodSubGrad)" stroke="#2C1E16"
+                stroke-width="3.4" />
+              <text x="320" y="203" text-anchor="middle" font-family="Fredoka, Nunito, sans-serif" font-weight="700"
+                font-size="27" fill="#2C1E16">Petualangan Dunia Gelombang</text>
+            </svg>
+          </header>
+
+          <!-- Kartu Info & Fitur Ringkas -->
+          <div class="home-feature-card">
+            <div class="home-pill-strip">
+              <span class="home-mini-badge home-mini-badge--mint">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-wave"></use>
+                </svg> 2 Jenis Gelombang
+              </span>
+              <span class="home-mini-badge home-mini-badge--amber">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-star"></use>
+                </svg> 3 Misi / Topik
+              </span>
+              <span class="home-mini-badge home-mini-badge--sky">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-formula"></use>
+                </svg> Rumus Interaktif
+              </span>
+            </div>
+            <p class="home-feature-text">
+              Eksperimen langsung dengan <strong>tali</strong> &amp; <strong>pegas slinky</strong>, amati pengaruh
+              <strong>amplitudo &amp; frekuensi terhadap energi</strong>, dan taklukkan semua misi fisika!
+            </p>
+          </div>
+
+          <!-- Dek Tombol Menu Utama -->
+          <nav class="home-action-deck" aria-label="Menu Utama">
+            <div class="home-hero-row">
+              <button type="button" class="home-btn home-btn--green home-btn--hero" id="btn-home-play"
+                data-action="go-levels">
+                <svg class="ui-ico">
+                  <use href="#ico-play"></use>
+                </svg>
+                <span id="btn-home-play-label">MULAI PETUALANGAN</span>
+              </button>
+              <button type="button" class="home-btn home-btn--cream home-btn--restart" id="btn-home-restart"
+                data-action="open-modal" data-modal="modal-reset-game"
+                title="Reset progres &amp; tampilkan panduan tips seperti awal" hidden>
+                <svg class="ui-ico">
+                  <use href="#ico-reset"></use>
+                </svg>
+                <span>Dari Awal</span>
+              </button>
+            </div>
+            <div class="home-sub-grid">
+              <button type="button" class="home-btn home-btn--amber" data-action="open-modal" data-modal="modal-howto">
+                <svg class="ui-ico ui-ico--sm">
+                  <use href="#ico-book"></use>
+                </svg>
+                <span>Cara Bermain</span>
+              </button>
+              <button type="button" class="home-btn home-btn--cream" data-action="open-modal" data-modal="modal-about">
+                <svg class="ui-ico ui-ico--sm">
+                  <use href="#ico-bulb"></use>
+                </svg>
+                <span>Tentang</span>
+              </button>
+              <button type="button" class="home-btn home-btn--blue" data-action="open-modal" data-modal="modal-sound">
+                <svg class="ui-ico ui-ico--sm">
+                  <use href="#ico-sound"></use>
+                </svg>
+                <span>Suara</span>
+              </button>
+            </div>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Credit Pembuat di Pojok Kanan Bawah Home -->
+      <div class="home-credit-pill" aria-label="Identitas Pembuat">
+        by <strong>Sevyra Nanda Octavianti</strong> • NIM <span>F11202600253</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 2: PILIH LEVEL
+         ========================================================= -->
+    <section id="scene-levels" class="scene" aria-label="Pilih Jenis Gelombang">
+      <canvas id="levels-canvas" class="scene-bg-canvas" aria-hidden="true"></canvas>
+
+      <div class="levels-container">
+        <header class="scene-topbar cream-bar">
+          <button type="button" class="btn btn--cream btn--sm" data-action="go-title">
+            ← Home
+          </button>
+          <div class="wood-pill">Pilih Jenis Gelombang</div>
+          <button type="button" class="btn btn--blue btn--icon js-sound-toggle" title="Toggle Suara"
+            aria-label="Toggle Suara">
+            <span class="js-sound-icon"><svg class="ui-ico">
+                <use href="#ico-sound"></use>
+              </svg></span>
+          </button>
+        </header>
+
+        <div class="levels-intro-banner cream-card">
+          <img src="assets/character-portrait.png" alt="Karakter Wave Adventure" class="banner-avatar" />
+          <div>
+            <h2>Siap Menjelajahi Dunia Gelombang?</h2>
+            <p>Pilih jenis gelombang di bawah untuk bereksperimen dengan tali atau pegas dan selesaikan misinya!</p>
+          </div>
+        </div>
+
+        <div class="levels-grid">
+          <!-- TOPIK 1 CARD -->
+          <article class="level-card cream-card" data-level="1">
+            <div class="level-card-header">
+              <span class="level-badge level-badge--transversal">TOPIK 1</span>
+              <span class="level-status-pill" id="level1-status">Belum Dimulai</span>
+            </div>
+            <h3 class="level-title">GELOMBANG TRANSVERSAL</h3>
+            <div class="level-preview-frame">
+              <canvas id="preview-level-1" width="420" height="170"
+                aria-label="Ilustrasi Gelombang Transversal pada Tali"></canvas>
+            </div>
+            <p class="level-desc">
+              Amati bagaimana getaran naik-turun pada tali membentuk puncak dan lembah gelombang yang merambat tegak
+              lurus terhadap arah getarannya.
+            </p>
+            <div class="level-progress-block">
+              <div class="level-progress-label">
+                <span>Progres &amp; Misi</span>
+                <strong id="level1-progress-text">0% • ★ 0/9</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill progress-fill--green" id="level1-progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn--green btn--block" data-action="select-level" data-level="1">
+              MULAI TRANSVERSAL
+            </button>
+          </article>
+
+          <!-- TOPIK 2 CARD -->
+          <article class="level-card cream-card" data-level="2">
+            <div class="level-card-header">
+              <span class="level-badge level-badge--longitudinal">TOPIK 2</span>
+              <span class="level-status-pill" id="level2-status">Belum Dimulai</span>
+            </div>
+            <h3 class="level-title">GELOMBANG LONGITUDINAL</h3>
+            <div class="level-preview-frame">
+              <canvas id="preview-level-2" width="420" height="170"
+                aria-label="Ilustrasi Gelombang Longitudinal pada Pegas Slinky"></canvas>
+            </div>
+            <p class="level-desc">
+              Temukan bagaimana dorongan maju-mundur pada pegas (slinky) menghasilkan rapatan dan renggangan yang
+              merambat searah dengan getarannya.
+            </p>
+            <div class="level-progress-block">
+              <div class="level-progress-label">
+                <span>Progres &amp; Misi</span>
+                <strong id="level2-progress-text">0% • ★ 0/9</strong>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill progress-fill--blue" id="level2-progress-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <button type="button" class="btn btn--blue btn--block" data-action="select-level" data-level="2">
+              MULAI LONGITUDINAL
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 3: PENGENALAN (DIALOG KARAKTER)
+         ========================================================= -->
+    <section id="scene-intro" class="scene" aria-label="Pengenalan Materi Topik">
+      <canvas id="intro-canvas" class="scene-bg-canvas" aria-hidden="true"></canvas>
+
+      <div class="intro-container">
+        <header class="scene-topbar cream-bar">
+          <div class="topbar-group">
+            <button type="button" class="btn btn--cream btn--sm" data-action="go-levels">
+              ← Topik
+            </button>
+            <div class="wood-pill" id="intro-level-badge">Topik 1 – Gelombang Transversal</div>
+          </div>
+          <div class="topbar-group">
+            <button type="button" class="btn btn--blue btn--icon js-sound-toggle" title="Toggle Suara"
+              aria-label="Toggle Suara">
+              <span class="js-sound-icon"><svg class="ui-ico">
+                  <use href="#ico-sound"></use>
+                </svg></span>
+            </button>
+          </div>
+        </header>
+
+        <div class="intro-stage">
+          <div class="intro-story-column">
+            <!-- Papan Ilustrasi Animasi Langsung (Menggambarkan materi tiap langkah dialog!) -->
+            <div class="intro-visual-card cream-card">
+              <div class="intro-visual-head">
+                <span class="intro-visual-pill" id="intro-visual-caption">Ilustrasi Konsep</span>
+                <span class="dialog-step-badge" id="intro-step-badge">1 / 3</span>
+              </div>
+              <div class="intro-demo-frame">
+                <canvas id="intro-demo-canvas" width="660" height="190"
+                  aria-label="Animasi Ilustrasi Gelombang"></canvas>
+              </div>
+            </div>
+
+            <!-- Balon Dialog Kartun dengan Ekor Menunjuk ke Karakter -->
+            <div class="dialog-panel dialog-panel--bubble cream-card">
+              <span class="bubble-tail" aria-hidden="true"></span>
+              <div class="dialog-header">
+                <span class="wood-nameplate">Petualang Gelombang</span>
+                <button type="button" class="btn btn--cream btn--xs" id="btn-intro-skip" data-action="skip-intro">
+                  Lewati →
+                </button>
+              </div>
+              <h2 class="dialog-heading" id="intro-dialog-title">Halo, Petualang!</h2>
+              <p class="dialog-text" id="intro-dialog-text">
+                Selamat datang di petualangan gelombang!
+              </p>
+              <div class="dialog-highlights" id="intro-dialog-tags"></div>
+              <div class="dialog-actions">
+                <button type="button" class="btn btn--cream btn--sm" id="btn-intro-prev" data-action="intro-prev">
+                  ← Sebelumnya
+                </button>
+                <div class="dialog-dots" id="intro-dots" aria-hidden="true"></div>
+                <button type="button" class="btn btn--green" id="btn-intro-next" data-action="intro-next">
+                  Lanjut →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4: SIMULASI (KERANGKA VISUAL TAHAP 1)
+         ========================================================= -->
+    <section id="scene-simulation" class="scene" aria-label="Area Simulasi Gelombang">
+      <div class="sim-layout">
+        <!-- BAGIAN ATAS: Navigasi Ringkas & Nama Level -->
+        <header class="sim-topbar cream-bar">
+          <div class="topbar-group">
+            <button type="button" class="btn btn--cream btn--icon" data-action="go-title" title="Kembali ke Home"
+              aria-label="Kembali ke Home">
+              <svg class="ui-ico">
+                <use href="#ico-home"></use>
+              </svg>
+            </button>
+            <button type="button" class="btn btn--cream btn--sm" data-action="go-levels" title="Pilih Jenis Gelombang">
+              ← Topik
+            </button>
+            <div class="wood-pill" id="sim-level-title">Gelombang Transversal</div>
+          </div>
+
+          <div class="sim-mode-tabs" id="sim-mode-tabs" role="tablist" aria-label="Mode Simulasi">
+            <button type="button" class="mode-tab mode-tab--active" id="tab-mode-explore" role="tab"
+              aria-selected="true" data-action="set-sim-mode" data-mode="explore">
+              <svg class="ui-ico ui-ico--sm">
+                <use href="#ico-wave"></use>
+              </svg>
+              <span>Eksplorasi</span>
+            </button>
+            <button type="button" class="mode-tab" id="tab-mode-pulse" role="tab" aria-selected="false"
+              data-action="set-sim-mode" data-mode="pulse">
+              <svg class="ui-ico ui-ico--sm">
+                <use href="#ico-bolt"></use>
+              </svg>
+              <span>Pulsa</span>
+            </button>
+            <button type="button" class="mode-tab" id="tab-mode-mission" role="tab" aria-selected="false"
+              data-action="set-sim-mode" data-mode="mission">
+              <svg class="ui-ico ui-ico--sm">
+                <use href="#ico-star"></use>
+              </svg>
+              <span>Mode Misi</span>
+            </button>
+          </div>
+
+          <div class="topbar-group">
+            <button type="button" class="btn btn--amber btn--sm" id="btn-open-compare" data-action="open-modal"
+              data-modal="modal-compare" title="Bandingkan Gelombang Transversal dan Longitudinal">
+              <svg class="ui-ico ui-ico--sm">
+                <use href="#ico-compare"></use>
+              </svg>
+              <span>Bandingkan</span>
+            </button>
+            <button type="button" class="btn btn--cream btn--icon" id="btn-open-edu" data-action="open-modal"
+              data-modal="modal-edu" title="Buka Materi &amp; Konsep Gelombang" aria-label="Buka Materi Gelombang">
+              <svg class="ui-ico">
+                <use href="#ico-book"></use>
+              </svg>
+            </button>
+            <button type="button" class="btn btn--cream btn--icon" id="btn-start-tour" data-action="start-tour"
+              title="Panduan Interaktif Simulasi" aria-label="Panduan Interaktif Simulasi">
+              ?
+            </button>
+            <button type="button" class="btn btn--blue btn--icon js-sound-toggle" title="Toggle Suara"
+              aria-label="Toggle Suara">
+              <span class="js-sound-icon"><svg class="ui-ico">
+                  <use href="#ico-sound"></use>
+                </svg></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- BAGIAN TENGAH: Area Eksperimen (Kiri: Karakter + Tengah: Tali/Slinky) & Panel Kontrol (Kanan) -->
+        <div class="sim-workspace">
+          <!-- Experiment Canvas Area -->
+          <div class="sim-stage-frame" id="sim-stage-frame">
+            <canvas id="sim-canvas" aria-label="Kanvas Area Eksperimen Gelombang"></canvas>
+
+            <div class="canvas-hud-top">
+              <span class="stage-status-chip" id="sim-stage-chip">
+                Simulasi Fisika Aktif • Topik 1
+              </span>
+
+              <!-- Popover Label & Penanda Kanvas (Supaya Panel Kanan 100% Tanpa Scroll!) -->
+              <div class="label-menu-wrap">
+                <button type="button" class="btn btn--cream btn--xs" id="btn-toggle-labels"
+                  data-action="toggle-label-menu" aria-expanded="false">
+                  <svg class="ui-ico ui-ico--sm">
+                    <use href="#ico-layers"></use>
+                  </svg>
+                  <span>Label ▾</span>
+                </button>
+                <div class="label-popover cream-card" id="label-popover" hidden>
+                  <label class="toggle-chip toggle-chip--master">
+                    <input type="checkbox" id="chk-master-labels" checked />
+                    <span>Tampilkan Semua Label</span>
+                  </label>
+                  <div class="toggle-chips">
+                    <label class="toggle-chip"><input type="checkbox" id="chk-amp"
+                        checked /><span>Amplitudo</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="chk-lambda" checked /><span>λ</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="chk-vib"
+                        checked /><span>Getaran</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="chk-prop"
+                        checked /><span>Rambat</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="chk-crest" checked /><span
+                        id="lbl-chk-crest">Puncak/Lembah</span></label>
+                    <label class="toggle-chip"><input type="checkbox" id="chk-eq"
+                        checked /><span>Keseimbangan</span></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bar Bawah Kanvas: Energi (Semua Mode) + Slow-Mo & Ujung Kanan (Eksplorasi & Pulsa) -->
+            <div class="canvas-hud-bottom" id="explore-extras">
+              <div class="hud-energy"
+                title="Energi osilasi gelombang E = ½ m ω² A² untuk segmen massa acuan m = 0,2 kg (tali) atau 4,0 kg (slinky). Sebanding dengan A² × f².">
+                <svg class="ui-ico ui-ico--sm ui-ico--amber">
+                  <use href="#ico-bolt"></use>
+                </svg>
+                <span class="hud-label">Energi (E): <strong id="energy-val">3,95 J</strong></span>
+                <div class="energy-bar-track energy-bar-track--sm">
+                  <div class="energy-bar-fill" id="energy-bar-fill"></div>
+                </div>
+              </div>
+
+              <div class="hud-group" id="hud-speed-group" role="group" aria-label="Kecepatan Animasi">
+                <svg class="ui-ico ui-ico--sm">
+                  <use href="#ico-clock"></use>
+                </svg>
+                <button type="button" class="seg-pill" data-action="set-anim-speed" data-speed="0.25">0.25×</button>
+                <button type="button" class="seg-pill" data-action="set-anim-speed" data-speed="0.5">0.5×</button>
+                <button type="button" class="seg-pill seg-pill--active" data-action="set-anim-speed"
+                  data-speed="1">1×</button>
+                <button type="button" class="seg-pill" data-action="set-anim-speed" data-speed="1.5">1.5×</button>
+              </div>
+
+              <div class="hud-group" id="boundary-option-block" role="group" aria-label="Kondisi Ujung Kanan">
+                <span class="hud-label" id="boundary-label">Ujung:</span>
+                <button type="button" class="seg-pill seg-pill--active" data-action="set-boundary" data-boundary="fixed"
+                  title="Ujung diikat diam (memantul terbalik 180°)">
+                  <svg class="ui-ico ui-ico--xs">
+                    <use href="#ico-lock"></use>
+                  </svg> Terikat
+                </button>
+                <button type="button" class="seg-pill" data-action="set-boundary" data-boundary="free"
+                  title="Ujung pakai cincin longgar yang bebas bergerak (memantul searah 0°)">
+                  <svg class="ui-ico ui-ico--xs">
+                    <use href="#ico-unlock"></use>
+                  </svg> Bebas
+                </button>
+              </div>
+
+              <span class="hud-mission-note" id="hud-mission-note" hidden>
+                Mode Misi • Waktu nyata 1×
+              </span>
+            </div>
+          </div>
+
+          <!-- BAGIAN KANAN: Panel Kontrol Ringkas (Zero Scroll di Semua Mode!) -->
+          <aside class="sim-control-panel cream-card" aria-label="Panel Kontrol Simulasi">
+            <div class="panel-stage-notice" id="panel-stage-notice" hidden>
+              <span class="stage-dot"></span>
+              <span id="panel-stage-notice-text">Kontrol Fisika Level 2</span>
+            </div>
+
+            <!-- BLOK MODE MISI -->
+            <div class="mission-panel-block" id="mission-panel-block" hidden>
+              <div class="mission-selector-row" id="mission-selector-row" role="group" aria-label="Pilih Misi"></div>
+              <div class="mission-brief-card">
+                <div class="mission-brief-top">
+                  <strong class="mission-brief-title" id="mission-title">Misi 1 – Bunyikan Lonceng</strong>
+                  <span class="mission-phase-pill" id="mission-phase-pill">FASE ATUR</span>
+                </div>
+                <p class="mission-story" id="mission-story"></p>
+                <div class="mission-target-box" id="mission-target-box"></div>
+                <div class="mission-hint-row">
+                  <button type="button" class="btn btn--cream btn--xs" id="btn-mission-hint"
+                    data-action="toggle-mission-hint">
+                    <svg class="ui-ico ui-ico--xs">
+                      <use href="#ico-bulb"></use>
+                    </svg> Petunjuk
+                  </button>
+                  <span class="mission-stars-mini" id="mission-best-stars">☆☆☆</span>
+                </div>
+                <div class="mission-hint-text" id="mission-hint-text" hidden></div>
+              </div>
+            </div>
+
+            <!-- BLOK MODE PULSA -->
+            <div class="pulse-panel-block" id="pulse-panel-block" hidden>
+              <div class="mission-brief-card">
+                <div class="mission-brief-top">
+                  <strong class="mission-brief-title" id="pulse-title">Pulsa Tunggal Tali</strong>
+                  <span class="mission-phase-pill mission-phase-pill--running" id="pulse-count-pill">Pulsa: 0</span>
+                </div>
+                <p class="mission-story" id="pulse-desc">
+                  Satu klik = satu hentakan tunggal ke kanan.
+                </p>
+                <div class="pulse-actions-row">
+                  <button type="button" class="btn btn--green btn--xs" id="btn-send-pulse" data-action="send-pulse">
+                    <svg class="ui-ico ui-ico--xs">
+                      <use href="#ico-bolt"></use>
+                    </svg>
+                    <span id="btn-send-pulse-label">Kirim Pulsa</span>
+                  </button>
+                  <button type="button" class="btn btn--cream btn--xs" data-action="sim-reset"
+                    title="Hapus pulsa aktif">
+                    <svg class="ui-ico ui-ico--xs">
+                      <use href="#ico-reset"></use>
+                    </svg> Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel Insight Real-Time -->
+            <div class="sim-info-box" id="sim-stage-hint">
+              <strong>Gelombang Berjalan:</strong> Energi merambat terus ke kanan tanpa pantulan.
+            </div>
+
+            <!-- Derived Readout Cards -->
+            <div class="readout-grid">
+              <div class="readout-card">
+                <span class="readout-label">Panjang Gelombang (λ)</span>
+                <strong class="readout-val" id="readout-lambda">2,50 m</strong>
+              </div>
+              <div class="readout-card">
+                <span class="readout-label">Periode (T)</span>
+                <strong class="readout-val" id="readout-period">1,00 s</strong>
+              </div>
+            </div>
+
+            <!-- Grup Parameter yang Dapat Diatur -->
+            <div class="ctrl-params-wrap" id="ctrl-params-wrap">
+              <div class="control-group" id="ctrl-group-1">
+                <div class="control-row">
+                  <span class="control-label-wrap">
+                    <label for="slider-amp" id="label-param-1">Amplitudo (A)</label>
+                    <span class="param-lock-badge" id="lock-param-1" hidden><svg class="ui-ico ui-ico--xs">
+                        <use href="#ico-lock"></use>
+                      </svg> Tetap</span>
+                  </span>
+                  <span class="control-value" id="val-param-1">1,0 m</span>
+                </div>
+                <input type="range" id="slider-amp" min="0.2" max="2.0" step="0.1" value="1.0" />
+              </div>
+
+              <div class="control-group" id="ctrl-group-2">
+                <div class="control-row">
+                  <span class="control-label-wrap">
+                    <label for="slider-freq" id="label-param-2">Frekuensi (f)</label>
+                    <span class="param-lock-badge" id="lock-param-2" hidden><svg class="ui-ico ui-ico--xs">
+                        <use href="#ico-lock"></use>
+                      </svg> Tetap</span>
+                  </span>
+                  <span class="control-value" id="val-param-2">1,0 Hz</span>
+                </div>
+                <input type="range" id="slider-freq" min="0.3" max="3.0" step="0.1" value="1.0" />
+              </div>
+
+              <div class="control-group" id="ctrl-group-3">
+                <div class="control-row">
+                  <span class="control-label-wrap">
+                    <label for="slider-speed" id="label-param-3"
+                      title="Cepat rambat ditentukan sifat medium (tegangan tali / kekakuan pegas), bukan oleh frekuensi.">Cepat
+                      Rambat (v)</label>
+                    <span class="param-lock-badge" id="lock-param-3" hidden><svg class="ui-ico ui-ico--xs">
+                        <use href="#ico-lock"></use>
+                      </svg> Tetap</span>
+                  </span>
+                  <span class="control-value" id="val-param-3">2,5 m/s</span>
+                </div>
+                <input type="range" id="slider-speed" min="1.0" max="6.0" step="0.1" value="2.5" />
+              </div>
+            </div>
+
+            <!-- Playback Controls (Khusus Mode Eksplorasi) -->
+            <div class="sim-playback-row" id="sim-playback-row">
+              <button type="button" class="btn btn--green btn--sm" id="btn-sim-playpause" data-action="sim-playpause">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-play"></use>
+                </svg> PLAY
+              </button>
+              <button type="button" class="btn btn--cream btn--sm" id="btn-sim-reset" data-action="sim-reset">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-reset"></use>
+                </svg> RESET
+              </button>
+            </div>
+
+            <!-- Action Controls (Mode Misi) -->
+            <div class="mission-action-row" id="mission-action-row" hidden>
+              <button type="button" class="btn btn--green btn--sm btn--block" id="btn-mission-launch"
+                data-action="mission-launch">
+                KIRIM GELOMBANG!
+              </button>
+              <button type="button" class="btn btn--cream btn--xs btn--block" id="btn-mission-reset"
+                data-action="mission-reset">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-reset"></use>
+                </svg> Atur Ulang Misi
+              </button>
+            </div>
+
+            <button type="button" class="btn btn--blue btn--sm btn--block" id="btn-open-formula"
+              data-action="open-modal" data-modal="modal-formula">
+              <svg class="ui-ico ui-ico--sm">
+                <use href="#ico-formula"></use>
+              </svg>
+              <span>Rumus &amp; Substitusi (KaTeX)</span>
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODALS: CARA BERMAIN, TENTANG GAME, PENGATURAN SUARA
+         ========================================================= -->
+    <div id="modal-backdrop" class="modal-backdrop" hidden>
+      <!-- Seluruh 8 modal dimuat sinkron dari js/templates/modals.js -->
+    </div>
+
+    <!-- =========================================================
+         INTERACTIVE SPOTLIGHT TUTORIAL OVERLAY (GAME ONBOARDING)
+         ========================================================= -->
+    <div id="tour-overlay" class="tour-overlay" hidden>
+      <div id="tour-highlight" class="tour-highlight" aria-hidden="true"></div>
+      <div id="tour-tooltip" class="tour-tooltip cream-card" role="dialog" aria-modal="true"
+        aria-labelledby="tour-title">
+        <div class="tour-head">
+          <img src="assets/character-portrait.png" alt="Petualang Gelombang" class="tour-avatar" />
+          <div>
+            <span class="tour-step-pill" id="tour-step-pill">Langkah 1 / 5</span>
+            <h3 id="tour-title" class="tour-title">Pilih Mode Simulasi</h3>
+          </div>
+        </div>
+        <div id="tour-desc" class="tour-desc"></div>
+        <div class="tour-actions">
+          <button type="button" class="btn btn--cream btn--xs" data-action="tour-skip">Lewati</button>
+          <div class="tour-nav-group">
+            <button type="button" class="btn btn--cream btn--xs" id="btn-tour-prev" data-action="tour-prev">←</button>
+            <button type="button" class="btn btn--green btn--xs" id="btn-tour-next" data-action="tour-next">Lanjut
+              →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Template HTML (ikon SVG, latar Home, 8 modal) dimuat sinkron sebelum skrip logika -->
+  <script src="js/templates/icons.js"></script>
+  <script src="js/templates/home-bg.js"></script>
+  <script src="js/templates/modals.js"></script>
+
+  <!-- Urutan muat penting: semua file berbagi satu lingkup global (tanpa modul ES agar tetap jalan saat dibuka langsung dari file) -->
+  <script src="js/00-helpers.js"></script>
+  <script src="js/01-config.js"></script>
+  <script src="js/02-physics.js"></script>
+  <script src="js/03-storage.js"></script>
+  <script src="js/04-audio.js"></script>
+  <script src="js/05-assets.js?v=hd4"></script>
+  <script src="js/06-formulas.js"></script>
+  <script src="js/07-missions.js"></script>
+  <script src="js/08a-painter-scene.js"></script>
+  <script src="js/08b-painter-character.js?v=hd4"></script>
+  <script src="js/08c-painter-waves.js"></script>
+  <script src="js/09-ui.js"></script>
+  <script src="js/10-renderers.js"></script>
+  <script src="js/11-main.js"></script>
+</body>
+
+</html>
