@@ -8,7 +8,7 @@
 const appState = {
   currentScene: 'title',
   activeLevel: 1,
-  simMode: 'explore', // 'explore' | 'pulse' | 'mission'
+  simMode: 'manual', // 'manual' | 'explore' | 'pulse' | 'mission'
   animSpeed: 1, // 0.25 | 0.5 | 1 | 1.5
   endBoundary: 'fixed', // 'fixed' | 'free'
   introStep: 0,
@@ -23,6 +23,23 @@ const appState = {
     showCrest: true,
     showEq: true,
   },
+  probe: {
+    enabled: false,
+    tx: null, // koordinat X tengah bidikan ⊕ di dalam #sim-stage-frame
+    ty: null, // koordinat Y tengah bidikan ⊕ di dalam #sim-stage-frame
+    locked: false,
+    x: 3.25,
+  },
+};
+
+const probeRuntime = {
+  startX: 0,
+  endX: 1,
+  eqY: 200,
+  scalePx: 28,
+  L: 6.5,
+  pinX: 0,
+  pinY: 0,
 };
 
 const sceneEls = {
@@ -71,6 +88,9 @@ function switchScene(sceneName) {
     renderIntroDialog();
   } else if (sceneName === 'simulation') {
     markSimVisited(appState.activeLevel);
+    if (appState.simMode === 'manual') {
+      getActivePhysics().playing = true;
+    }
     renderSimulationChrome();
     // Untuk pemain baru, jalankan tur highlight interaktif otomatis 1 kali
     if (!persisted.tourSeen) {
@@ -80,12 +100,17 @@ function switchScene(sceneName) {
 }
 
 function setSimMode(mode) {
-  if (mode !== 'explore' && mode !== 'pulse' && mode !== 'mission') return;
+  if (mode !== 'manual' && mode !== 'explore' && mode !== 'pulse' && mode !== 'mission') return;
   appState.simMode = mode;
   missionRuntime.hintVisible = false;
 
   if (mode === 'mission') {
     resetMissionToSetup(true);
+  } else if (mode === 'manual') {
+    const phys = getActivePhysics();
+    phys.simTime = 0;
+    phys.playing = true;
+    manualRuntime.clear(appState.activeLevel);
   } else if (mode === 'pulse') {
     // Mode Pulsa mulai dalam keadaan diam/siap — pemain menekan tombol KIRIM PULSA untuk meluncurkan
     const phys = getActivePhysics();
@@ -152,9 +177,10 @@ function resetWholeGameFromStart() {
   transversePhysics.reset();
   longitudinalPhysics.reset();
   pulseRuntime.clear();
+  manualRuntime.clear();
   missionRuntime.activeIndex = { 1: 0, 2: 0 };
   missionRuntime.hintVisible = false;
-  appState.simMode = 'explore';
+  appState.simMode = 'manual';
   appState.animSpeed = 1;
   appState.endBoundary = 'fixed';
   appState.introStep = 0;
@@ -194,6 +220,11 @@ function markSimVisited(levelId) {
 function startLevelIntro(levelId) {
   appState.activeLevel = levelId;
   appState.introStep = 0;
+  // Setiap kali memilih topik baru (Tali maupun Pegas), mulai di tab pertama (Manual)
+  appState.simMode = 'manual';
+  manualRuntime.clear(levelId);
+  getActivePhysics().simTime = 0;
+  getActivePhysics().playing = true;
   switchScene('intro');
 }
 
@@ -226,6 +257,7 @@ function configureSlidersForLevel() {
   const sFreq = document.getElementById('slider-freq');
   const sSpeed = document.getElementById('slider-speed');
   const isMission = appState.simMode === 'mission';
+  const isManual = appState.simMode === 'manual';
   const m = isMission ? getCurrentMission() : null;
   const isRunningMission = isMission && missionRuntime.phase === 'running';
 
@@ -253,6 +285,7 @@ function configureSlidersForLevel() {
   }
 
   const canEdit = (param) => {
+    if (isManual) return param === 'v';
     if (!isMission) return true;
     if (isRunningMission) return false;
     return m.editable.includes(param);
@@ -269,12 +302,21 @@ function configureSlidersForLevel() {
     const grpEl = document.getElementById(grp);
     if (grpEl) {
       grpEl.classList.toggle('control-group--locked', !ok);
-      grpEl.title = !ok && isMission && !isRunningMission
-        ? 'Parameter ini dikunci tetap agar kamu fokus mengatur variabel target misi ini'
+      grpEl.dataset.tip = !ok
+        ? isManual
+          ? 'Di mode Manual, tinggi & cepat goyangan diatur langsung oleh gerakan tanganmu di kanvas'
+          : isMission && !isRunningMission
+            ? 'Parameter ini dikunci tetap agar kamu fokus mengatur variabel target misi ini'
+            : ''
         : '';
     }
     const lockEl = document.getElementById(lockId);
-    if (lockEl) lockEl.hidden = ok || !isMission || isRunningMission;
+    if (lockEl) {
+      lockEl.hidden = ok || (!isManual && (!isMission || isRunningMission));
+      lockEl.innerHTML = isManual
+        ? '<svg class="ui-ico ui-ico--xs"><use href="#ico-hand"></use></svg> Manual'
+        : '<svg class="ui-ico ui-ico--xs"><use href="#ico-lock"></use></svg> Tetap';
+    }
   });
 }
 
@@ -288,14 +330,27 @@ function updateLivePhysicsUI() {
     if (sAmp) sAmp.max = String(longitudinalPhysics.maxSafeAmplitude);
   }
 
+  const isManual = appState.simMode === 'manual';
   const freqDec = appState.simMode === 'mission' && getCurrentMission().freqStep === 0.05 ? 2 : 1;
   document.getElementById('val-param-1').textContent = isL1
     ? `${fmtId(phys.A, 1)} m`
     : `${fmtId(phys.A, 2)} m`;
   document.getElementById('val-param-2').textContent = `${fmtId(phys.f, freqDec)} Hz`;
   document.getElementById('val-param-3').textContent = `${fmtId(phys.v, 1)} m/s`;
-  document.getElementById('readout-lambda').textContent = `${fmtId(phys.lambda, 2)} m`;
-  document.getElementById('readout-period').textContent = `${fmtId(phys.period, 2)} s`;
+
+  const rLbl1 = document.getElementById('readout-lbl-1');
+  const rLbl2 = document.getElementById('readout-lbl-2');
+  if (isManual) {
+    if (rLbl1) rLbl1.textContent = 'Sumber Getar';
+    if (rLbl2) rLbl2.textContent = 'Panjang Media (L)';
+    document.getElementById('readout-lambda').textContent = 'Tangan ✋';
+    document.getElementById('readout-period').textContent = `${fmtId(isL1 ? transversePhysics.ropeLength : longitudinalPhysics.slinkyLength, 1)} m`;
+  } else {
+    if (rLbl1) rLbl1.textContent = 'Panjang Gelombang (λ)';
+    if (rLbl2) rLbl2.textContent = 'Periode (T)';
+    document.getElementById('readout-lambda').textContent = `${fmtId(phys.lambda, 2)} m`;
+    document.getElementById('readout-period').textContent = `${fmtId(phys.period, 2)} s`;
+  }
 
   const sAmpEl = document.getElementById('slider-amp');
   const sFreqEl = document.getElementById('slider-freq');
@@ -310,17 +365,21 @@ function updateLivePhysicsUI() {
   const playBtn = document.getElementById('btn-sim-playpause');
   if (playBtn) {
     playBtn.disabled = false;
-    playBtn.title = 'Jalankan atau jeda simulasi';
+    playBtn.dataset.tip = 'Jalankan atau jeda simulasi (Pintasan: Spasi)';
     playBtn.innerHTML = phys.playing
       ? '<svg class="ui-ico ui-ico--xs"><use href="#ico-pause"></use></svg> PAUSE'
       : '<svg class="ui-ico ui-ico--xs"><use href="#ico-play"></use></svg> PLAY';
   }
 
-  // Hitung Energi Gelombang aktual: E = ½ m ω² A² (m referensi = 0,2 kg tali / 4,0 kg slinky)
+  // Hitung Energi Gelombang aktual: E = ½ m ω² A² (atau integrasi energi gelombang langsung di mode Manual)
   const refMass = isL1 ? 0.2 : 4.0;
-  const energyJ = 0.5 * refMass * phys.omega * phys.omega * phys.A * phys.A;
+  const energyJ = isManual
+    ? manualRuntime.computeEnergy(appState.activeLevel)
+    : 0.5 * refMass * phys.omega * phys.omega * phys.A * phys.A;
   const maxRefEnergy = isL1 ? 35 : 20;
-  const energyPct = Math.max(6, Math.min(100, Math.round((energyJ / maxRefEnergy) * 100)));
+  const energyPct = isManual && energyJ < 0.005
+    ? 0
+    : Math.max(6, Math.min(100, Math.round((energyJ / maxRefEnergy) * 100)));
   const energyEl = document.getElementById('energy-val');
   const energyBar = document.getElementById('energy-bar-fill');
   if (energyEl) energyEl.textContent = `${fmtId(energyJ, 2)} J`;
@@ -332,6 +391,12 @@ function updateLivePhysicsUI() {
       const m = getCurrentMission();
       hintEl.innerHTML = `<strong>Tujuan:</strong> ${m.objective}`;
       renderAutoKaTeX(hintEl);
+    } else if (appState.simMode === 'manual') {
+      if (appState.endBoundary === 'fixed') {
+        hintEl.innerHTML = `<strong>✋ Manual + Ujung Terikat:</strong> Goyangkan tangan karakter! Gelombang buatanmu merambat dengan cepat rambat <strong>v</strong> lalu <strong>memantul terbalik (180°)</strong> di ujung terikat.`;
+      } else {
+        hintEl.innerHTML = `<strong>✋ Manual + Ujung Bebas:</strong> Goyangkan tangan karakter! Gelombang buatanmu merambat ke kanan lalu <strong>memantul searah (0°)</strong> di cincin bebas.`;
+      }
     } else if (appState.simMode === 'pulse') {
       if (appState.endBoundary === 'fixed') {
         hintEl.innerHTML = `<strong>🔒 Insight Pulsa Terikat:</strong> Saat pulsa menyentuh ujung diam, pulsa <strong>memantul terbalik</strong> (beda fase 180°)!`;
@@ -358,6 +423,81 @@ function updateLivePhysicsUI() {
 
   const formulaModal = document.getElementById('modal-formula');
   if (formulaModal && !formulaModal.hidden) updateFormulaModal();
+  syncProbeChromeUI();
+}
+
+function positionProbeGadget() {
+  const card = document.getElementById('probe-card');
+  const stage = document.getElementById('sim-stage-frame');
+  if (!card || !stage || card.hidden) return;
+
+  const sRect = stage.getBoundingClientRect();
+  const sw = sRect.width || 800;
+  const sh = sRect.height || 500;
+
+  // Posisi awal saat baru dinyalakan: mengambang sedikit di atas tengah gelombang agar pengguna mengarahkan target ⊕ ke tali/pegas
+  if (appState.probe.tx === null || appState.probe.ty === null) {
+    appState.probe.tx = Math.round(sw * 0.52);
+    appState.probe.ty = Math.round(Math.max(150, sh * 0.34));
+  }
+
+  const tx = Math.max(26, Math.min(sw - 26, appState.probe.tx));
+  const ty = Math.max(52, Math.min(sh - 56, appState.probe.ty));
+  appState.probe.tx = tx;
+  appState.probe.ty = ty;
+
+  const flipped = ty < 168;
+  card.classList.toggle('probe-gadget--flipped', flipped);
+
+  const cRect = card.getBoundingClientRect();
+  const cw = cRect.width > 0 ? cRect.width : 308;
+  const ch = cRect.height > 0 ? cRect.height : 162;
+  const reticleHalf = 21;
+
+  let left = tx - cw * 0.5;
+  left = Math.max(8, Math.min(sw - cw - 8, left));
+  const top = flipped ? ty - reticleHalf : ty - (ch - reticleHalf);
+
+  // Geser horizontal lensa bidik & batang jika kotak meter tertahan tepi kiri/kanan kanvas agar pusat ⊕ tetap presisi di (tx, ty)
+  const reticleEl = document.getElementById('probe-reticle');
+  const stemEl = card.querySelector('.probe-stem');
+  const shiftPx = `${Math.round(tx - (left + cw * 0.5))}px`;
+  if (reticleEl) reticleEl.style.left = shiftPx;
+  if (stemEl) stemEl.style.left = shiftPx;
+
+  card.style.left = `${Math.round(left)}px`;
+  card.style.top = `${Math.round(top)}px`;
+}
+
+function syncProbeChromeUI() {
+  const isL1 = appState.activeLevel === 1;
+  const on = Boolean(appState.probe?.enabled);
+  const btn = document.getElementById('btn-toggle-probe');
+  const card = document.getElementById('probe-card');
+  if (btn) {
+    btn.classList.toggle('btn--probe-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  }
+  if (card) card.hidden = !on;
+  if (!on) return;
+
+  const posLbl = document.getElementById('probe-pos-lbl');
+  const dispLbl = document.getElementById('probe-disp-lbl');
+  const velLbl = document.getElementById('probe-vel-lbl');
+  if (posLbl) posLbl.innerHTML = isL1 ? 'Posisi (x)' : 'Posisi (x<sub>0</sub>)';
+  if (dispLbl) dispLbl.textContent = isL1 ? 'Simpangan (y)' : 'Simpangan (ξ)';
+  if (velLbl) velLbl.innerHTML = isL1 ? 'Kec. (v<sub>y</sub>)' : 'Kec. (v<sub>x</sub>)';
+  positionProbeGadget();
+}
+
+function toggleProbe(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !appState.probe.enabled;
+  appState.probe.enabled = next;
+  if (next && (appState.probe.tx === null || appState.probe.ty === null)) {
+    appState.probe.tx = null;
+    appState.probe.ty = null;
+  }
+  syncProbeChromeUI();
 }
 
 function renderEduDrawerContent() {
@@ -415,6 +555,7 @@ function renderSimulationChrome() {
   const isL1 = appState.activeLevel === 1;
   const isMission = appState.simMode === 'mission';
   const isPulse = appState.simMode === 'pulse';
+  const isManual = appState.simMode === 'manual';
   const level = LEVEL_DATA[appState.activeLevel];
 
   document.getElementById('sim-level-title').textContent = level.shortTitle;
@@ -423,11 +564,13 @@ function renderSimulationChrome() {
   if (chip) {
     chip.textContent = isMission
       ? `Mode Misi • ${getCurrentMission().shortName}`
-      : isPulse
-        ? `Mode Pulsa • Topik ${appState.activeLevel}`
-        : isL1
-          ? 'Simulasi Fisika Aktif • Topik 1'
-          : 'Simulasi Fisika Aktif • Topik 2';
+      : isManual
+        ? `Mode Manual • Topik ${appState.activeLevel}`
+        : isPulse
+          ? `Mode Pulsa • Topik ${appState.activeLevel}`
+          : isL1
+            ? 'Mode Osilasi • Topik 1'
+            : 'Mode Osilasi • Topik 2';
     chip.classList.add('stage-status-chip--live');
   }
 
@@ -477,19 +620,20 @@ const modalIds = ['modal-howto', 'modal-about', 'modal-sound', 'modal-formula', 
 const TOUR_STEPS = [
   {
     targetId: 'sim-mode-tabs',
-    title: '1. Bedanya Eksplorasi, Pulsa & Misi',
+    title: '1. Empat Mode: Manual, Osilasi, Pulsa & Misi',
     html: `<ul class="tour-list">
-      <li><strong>Eksplorasi (Gelombang Terus-Menerus):</strong> Cocok untuk mengamati panjang gelombang (λ), frekuensi (f), dan periode (T).</li>
-      <li><strong>Pulsa (1 Getaran Tunggal):</strong> Berguna untuk melihat perjalanan <em>satu paket energi</em>, gerak partikel sekali lewat, dan pantulan di ujung tanpa tertumpuk gelombang lain!</li>
+      <li><strong>Manual:</strong> Pegang &amp; goyangkan tangan karakter langsung pakai mouse!</li>
+      <li><strong>Osilasi:</strong> Gelombang harmonik otomatis terus-menerus sesuai A, f, dan v.</li>
+      <li><strong>Pulsa:</strong> Kirim 1 paket getaran tunggal untuk mengamati pantulan dengan jernih.</li>
       <li><strong>Mode Misi:</strong> Selesaikan 3 tantangan fisika berhadiah bintang.</li>
     </ul>`,
   },
   {
     targetId: 'sim-stage-frame',
-    title: '2. Area Eksperimen & Tombol Label',
+    title: '2. Area Eksperimen, Probe & Label',
     html: `<ul class="tour-list">
       <li>Karakter menggerakkan tali atau slinky sesuai perhitungan fisika nyata.</li>
-      <li>Klik tombol <strong>Label ▾</strong> di pojok kanan atas kanvas untuk menyalakan/mematikan penanda Puncak, Lembah, Rapatan, atau λ.</li>
+      <li>Klik <strong>Probe</strong> di kanan atas kanvas untuk memasang sensor titik &amp; osiloskop getaran (${tex('y(t)', 'y(t)')} / ${tex('v_p', 'vₚ')}), atau klik <strong>Label ▾</strong> untuk mengatur penanda visual.</li>
     </ul>`,
   },
   {
@@ -546,21 +690,25 @@ function positionSpotlightStep() {
   document.getElementById('btn-tour-next').textContent =
     tourState.step === TOUR_STEPS.length - 1 ? 'Selesai! ✓' : 'Lanjut →';
 
-  // Posisikan tooltip di sebelah yang paling lapang tanpa keluar layar
-  const tipW = Math.min(340, window.innerWidth - 28);
-  const tipH = 190;
-  let top = r.bottom + 14;
+  // Ukur ukuran asli kartu tooltip setelah konten & KaTeX dirender agar tidak pernah terpotong di bawah layar
+  const tipRect = tip.getBoundingClientRect();
+  const tipW = tipRect.width > 0 ? tipRect.width : Math.min(340, window.innerWidth - 28);
+  const tipH = tipRect.height > 0 ? tipRect.height : (tip.offsetHeight || 290);
+  const margin = 14;
+  let top = r.bottom + margin;
   let left = r.left + r.width / 2 - tipW / 2;
 
-  if (top + tipH > window.innerHeight - 12) {
-    top = r.top - tipH - 14;
+  if (top + tipH > window.innerHeight - margin) {
+    top = r.top - tipH - margin;
   }
-  if (top < 12) {
-    // Letakkan di sebelah kiri atau kanan target
-    top = Math.max(14, Math.min(window.innerHeight - tipH - 14, r.top));
-    left = r.left > tipW + 24 ? r.left - tipW - 16 : Math.min(window.innerWidth - tipW - 14, r.right + 16);
+  if (top < margin) {
+    // Jika target memakan tinggi layar penuh (misal area kanvas), letakkan di samping kiri atau kanan target
+    top = Math.max(margin, Math.min(window.innerHeight - tipH - margin, r.top));
+    left = r.left > tipW + 24 ? r.left - tipW - 16 : Math.min(window.innerWidth - tipW - margin, r.right + 16);
   }
-  left = Math.max(14, Math.min(window.innerWidth - tipW - 14, left));
+  // Jaminan mutlak agar tombol Lewati / Lanjut selalu terlihat penuh di dalam viewport
+  top = Math.max(margin, Math.min(window.innerHeight - tipH - margin, top));
+  left = Math.max(margin, Math.min(window.innerWidth - tipW - margin, left));
 
   tip.style.top = `${top}px`;
   tip.style.left = `${left}px`;
@@ -568,9 +716,9 @@ function positionSpotlightStep() {
 
 function startSpotlightTour() {
   if (appState.currentScene !== 'simulation') return;
-  // Pastikan di mode Eksplorasi agar semua elemen target terlihat rapi saat tur
-  if (appState.simMode !== 'explore') {
-    setSimMode('explore');
+  // Pastikan bukan di Mode Misi saat tur agar semua elemen target terlihat rapi
+  if (appState.simMode === 'mission') {
+    setSimMode('manual');
   }
   tourState.active = true;
   tourState.step = 0;

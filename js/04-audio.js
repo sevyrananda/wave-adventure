@@ -14,14 +14,28 @@ class AudioManager {
   ensureContext() {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+        // Limiter lembut agar suara lantang & jernih di speaker laptop tanpa pecah (clipping)
+        if (typeof this.ctx.createDynamicsCompressor === 'function') {
+          this.masterOut = this.ctx.createDynamicsCompressor();
+          this.masterOut.threshold.value = -8;
+          this.masterOut.knee.value = 12;
+          this.masterOut.ratio.value = 6;
+          this.masterOut.attack.value = 0.003;
+          this.masterOut.release.value = 0.15;
+          this.masterOut.connect(this.ctx.destination);
+        } else {
+          this.masterOut = this.ctx.destination;
+        }
+      }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => { });
     }
   }
 
-  playTone(freq, duration, type = 'triangle', volMul = 0.08, delay = 0) {
+  playTone(freq, duration, type = 'triangle', volMul = 0.26, delay = 0) {
     if (this.state.muted || this.state.sfxVolume <= 0) return;
     try {
       this.ensureContext();
@@ -29,34 +43,41 @@ class AudioManager {
       const start = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      const vol = (this.state.sfxVolume / 100) * volMul;
+      const vol = Math.max(0.002, (this.state.sfxVolume / 100) * volMul);
 
       osc.type = type;
       osc.frequency.setValueAtTime(freq, start);
-      gain.gain.setValueAtTime(vol, start);
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(vol, start + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
 
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.masterOut || this.ctx.destination);
       osc.start(start);
-      osc.stop(start + duration + 0.01);
+      osc.stop(start + duration + 0.015);
     } catch {
       // Fallback aman
     }
   }
 
-  playUiClick(pitch = 540) {
-    this.playTone(pitch, 0.07, 'triangle', 0.08, 0);
+  playUiClick(pitch = 580) {
+    this.playTone(pitch, 0.085, 'triangle', 0.26, 0);
+  }
+
+  playProbeLock() {
+    this.playTone(740, 0.09, 'sine', 0.22, 0);
+    this.playTone(1046.5, 0.12, 'triangle', 0.18, 0.045);
   }
 
   playBellChime() {
-    this.playTone(880, 0.45, 'sine', 0.14, 0);
-    this.playTone(1320, 0.35, 'triangle', 0.07, 0.01);
+    this.playTone(880, 0.5, 'sine', 0.44, 0);
+    this.playTone(1320, 0.38, 'triangle', 0.25, 0.01);
+    this.playTone(1760, 0.24, 'sine', 0.14, 0.02);
   }
 
   playSensorPing() {
-    this.playTone(660, 0.18, 'sine', 0.11, 0);
-    this.playTone(990, 0.22, 'sine', 0.09, 0.08);
+    this.playTone(660, 0.2, 'triangle', 0.34, 0);
+    this.playTone(990, 0.26, 'sine', 0.3, 0.08);
   }
 
   playRopeWhoosh() {
@@ -67,17 +88,18 @@ class AudioManager {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      const vol = (this.state.sfxVolume / 100) * 0.09;
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(210, now);
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
-      osc.frequency.exponentialRampToValueAtTime(190, now + 0.24);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      const vol = Math.max(0.002, (this.state.sfxVolume / 100) * 0.36);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(480, now + 0.11);
+      osc.frequency.exponentialRampToValueAtTime(195, now + 0.26);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.masterOut || this.ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.27);
+      osc.stop(now + 0.29);
     } catch {
       // Fallback aman
     }
@@ -91,17 +113,18 @@ class AudioManager {
       const now = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      const vol = (this.state.sfxVolume / 100) * 0.08;
+      const vol = Math.max(0.002, (this.state.sfxVolume / 100) * 0.34);
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(320, now);
-      osc.frequency.exponentialRampToValueAtTime(520, now + 0.09);
-      osc.frequency.exponentialRampToValueAtTime(280, now + 0.22);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+      osc.frequency.exponentialRampToValueAtTime(290, now + 0.24);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(this.masterOut || this.ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.25);
+      osc.stop(now + 0.27);
     } catch {
       // Fallback aman
     }
@@ -109,12 +132,12 @@ class AudioManager {
 
   playMissionResult(success) {
     if (success) {
-      this.playTone(523.25, 0.18, 'triangle', 0.11, 0);
-      this.playTone(659.25, 0.18, 'triangle', 0.11, 0.12);
-      this.playTone(783.99, 0.32, 'triangle', 0.12, 0.24);
+      this.playTone(523.25, 0.2, 'triangle', 0.34, 0);
+      this.playTone(659.25, 0.2, 'triangle', 0.34, 0.12);
+      this.playTone(783.99, 0.36, 'triangle', 0.38, 0.24);
     } else {
-      this.playTone(349.23, 0.22, 'triangle', 0.1, 0);
-      this.playTone(293.66, 0.32, 'triangle', 0.1, 0.18);
+      this.playTone(349.23, 0.24, 'triangle', 0.32, 0);
+      this.playTone(293.66, 0.35, 'triangle', 0.32, 0.18);
     }
   }
 

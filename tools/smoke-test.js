@@ -1,4 +1,4 @@
-﻿const fs = require('fs');
+const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
@@ -107,10 +107,11 @@ try {
     run(`appState.activeLevel = ${level}; startLevelIntro(${level}); step = 0;`.replace('step = 0;', ''));
     for (let st = 0; st < 3; st++) { run(`appState.introStep=${st}`); step(2); }
     run(`switchScene('simulation')`);
-    for (const mode of ['explore', 'pulse', 'mission']) {
+    for (const mode of ['manual', 'explore', 'pulse', 'mission']) {
       run(`setSimMode('${mode}')`);
       for (const bnd of ['open', 'fixed', 'free']) {
         run(`appState.endBoundary='${bnd}'; updateLivePhysicsUI();`);
+        if (mode === 'manual') run(`manualRuntime.setTargetHand(appState.activeLevel, appState.activeLevel === 1 ? 0.8 : 0.14); getActivePhysics().playing = true;`);
         if (mode === 'explore') run(`getActivePhysics().playing = true;`);
         if (mode === 'pulse') run(`pulseRuntime.launch(appState.activeLevel); getActivePhysics().playing = true;`);
         if (mode === 'mission') run(`launchMissionExecution();`);
@@ -127,6 +128,9 @@ try {
     for (let m = 0; m < 3; m++) {
       run(`missionRuntime.activeIndex[appState.activeLevel] = ${m}; setSimMode('mission'); launchMissionExecution(); for (let i=0;i<600 && missionRuntime.phase==='running';i++){ stepMissionPhysics(0.03);} `);
     }
+    run(`toggleProbe(true); appState.probe.tx = 400; appState.probe.ty = 260;`);
+    step(4);
+    run(`toggleProbe(false);`);
     run(`openModal('modal-formula'); updateFormulaModal(); openModal('modal-compare'); openModal('modal-edu'); closeModal();`);
   }
   // reset total

@@ -5,7 +5,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WAVE ADVENTURE – Petualangan Dunia Gelombang</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=hd10" />
+  <link rel="shortcut icon" href="assets/favicon.svg?v=hd10" />
   <meta name="theme-color" content="#4AA3E8" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,9 +17,9 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="css/00-base.css" />
   <link rel="stylesheet" href="css/01-scenes.css" />
-  <link rel="stylesheet" href="css/02-simulation.css" />
+  <link rel="stylesheet" href="css/02-simulation.css?v=hd11" />
   <link rel="stylesheet" href="css/03-modals.css" />
-  <link rel="stylesheet" href="css/04-features.css" />
+  <link rel="stylesheet" href="css/04-features.css?v=hd11" />
   <link rel="stylesheet" href="css/05-redesigns.css" />
 </head>
 
@@ -371,12 +372,19 @@
           </div>
 
           <div class="sim-mode-tabs" id="sim-mode-tabs" role="tablist" aria-label="Mode Simulasi">
-            <button type="button" class="mode-tab mode-tab--active" id="tab-mode-explore" role="tab"
-              aria-selected="true" data-action="set-sim-mode" data-mode="explore">
+            <button type="button" class="mode-tab mode-tab--active" id="tab-mode-manual" role="tab" aria-selected="true"
+              data-action="set-sim-mode" data-mode="manual">
+              <svg class="ui-ico ui-ico--sm">
+                <use href="#ico-hand"></use>
+              </svg>
+              <span>Manual</span>
+            </button>
+            <button type="button" class="mode-tab" id="tab-mode-explore" role="tab"
+              aria-selected="false" data-action="set-sim-mode" data-mode="explore">
               <svg class="ui-ico ui-ico--sm">
                 <use href="#ico-wave"></use>
               </svg>
-              <span>Eksplorasi</span>
+              <span>Osilasi</span>
             </button>
             <button type="button" class="mode-tab" id="tab-mode-pulse" role="tab" aria-selected="false"
               data-action="set-sim-mode" data-mode="pulse">
@@ -432,34 +440,87 @@
                 Simulasi Fisika Aktif • Topik 1
               </span>
 
-              <!-- Popover Label & Penanda Kanvas (Supaya Panel Kanan 100% Tanpa Scroll!) -->
-              <div class="label-menu-wrap">
-                <button type="button" class="btn btn--cream btn--xs" id="btn-toggle-labels"
-                  data-action="toggle-label-menu" aria-expanded="false">
+              <!-- Alat Kanvas Kanan Atas: Probe Data Sensor & Popover Label -->
+              <div class="canvas-tools-group">
+                <button type="button" class="btn btn--cream btn--xs" id="btn-toggle-probe"
+                  data-action="toggle-probe" aria-pressed="false"
+                  title="Buka/tutup Probe Target ⊕ untuk mengukur gelombang (Pintasan: P)">
                   <svg class="ui-ico ui-ico--sm">
-                    <use href="#ico-layers"></use>
+                    <use href="#ico-probe"></use>
                   </svg>
-                  <span>Label ▾</span>
+                  <span>Probe</span>
                 </button>
-                <div class="label-popover cream-card" id="label-popover" hidden>
-                  <label class="toggle-chip toggle-chip--master">
-                    <input type="checkbox" id="chk-master-labels" checked />
-                    <span>Tampilkan Semua Label</span>
-                  </label>
-                  <div class="toggle-chips">
-                    <label class="toggle-chip"><input type="checkbox" id="chk-amp"
-                        checked /><span>Amplitudo</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="chk-lambda" checked /><span>λ</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="chk-vib"
-                        checked /><span>Getaran</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="chk-prop"
-                        checked /><span>Rambat</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="chk-crest" checked /><span
-                        id="lbl-chk-crest">Puncak/Lembah</span></label>
-                    <label class="toggle-chip"><input type="checkbox" id="chk-eq"
-                        checked /><span>Keseimbangan</span></label>
+
+                <div class="label-menu-wrap">
+                  <button type="button" class="btn btn--cream btn--xs" id="btn-toggle-labels"
+                    data-action="toggle-label-menu" aria-expanded="false">
+                    <svg class="ui-ico ui-ico--sm">
+                      <use href="#ico-layers"></use>
+                    </svg>
+                    <span>Label ▾</span>
+                  </button>
+                  <div class="label-popover cream-card" id="label-popover" hidden>
+                    <label class="toggle-chip toggle-chip--master">
+                      <input type="checkbox" id="chk-master-labels" checked />
+                      <span>Tampilkan Semua Label</span>
+                    </label>
+                    <div class="toggle-chips">
+                      <label class="toggle-chip"><input type="checkbox" id="chk-amp"
+                          checked /><span>Amplitudo</span></label>
+                      <label class="toggle-chip"><input type="checkbox" id="chk-lambda" checked /><span>λ</span></label>
+                      <label class="toggle-chip"><input type="checkbox" id="chk-vib"
+                          checked /><span>Getaran</span></label>
+                      <label class="toggle-chip"><input type="checkbox" id="chk-prop"
+                          checked /><span>Rambat</span></label>
+                      <label class="toggle-chip"><input type="checkbox" id="chk-crest" checked /><span
+                          id="lbl-chk-crest">Puncak/Lembah</span></label>
+                      <label class="toggle-chip"><input type="checkbox" id="chk-eq"
+                          checked /><span>Keseimbangan</span></label>
+                    </div>
                   </div>
                 </div>
+              </div>
+            </div>
+
+            <!-- Alat Probe Target (Geser bidikan ⊕ ke gelombang untuk menghitung otomatis!) -->
+            <div class="probe-gadget" id="probe-card" hidden>
+              <div class="probe-meter cream-card">
+                <div class="probe-card-head">
+                  <div class="probe-card-title">
+                    <svg class="ui-ico ui-ico--xs probe-ico">
+                      <use href="#ico-probe"></use>
+                    </svg>
+                    <span>Probe Target</span>
+                  </div>
+                  <div class="probe-head-right">
+                    <span class="probe-status-pill" id="probe-state-pill">Bidik gelombang</span>
+                    <button type="button" class="probe-close-btn" data-action="toggle-probe"
+                      aria-label="Tutup Probe">✕</button>
+                  </div>
+                </div>
+
+                <div class="probe-metrics-grid">
+                  <div class="probe-metric">
+                    <span class="probe-metric-lbl" id="probe-pos-lbl">Posisi (x)</span>
+                    <strong class="probe-metric-val" id="probe-x-val">—</strong>
+                  </div>
+                  <div class="probe-metric">
+                    <span class="probe-metric-lbl" id="probe-disp-lbl">Simpangan (y)</span>
+                    <strong class="probe-metric-val" id="probe-disp-val">—</strong>
+                  </div>
+                  <div class="probe-metric">
+                    <span class="probe-metric-lbl" id="probe-vel-lbl">Kec. (v<sub>y</sub>)</span>
+                    <strong class="probe-metric-val" id="probe-vel-val">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="probe-stem" aria-hidden="true"></div>
+              <div class="probe-reticle" id="probe-reticle"
+                title="Geser &amp; arahkan bidikan ⊕ tepat ke tali/pegas untuk mengukur data gelombang">
+                <span class="probe-reticle-cross probe-reticle-cross--h"></span>
+                <span class="probe-reticle-cross probe-reticle-cross--v"></span>
+                <span class="probe-reticle-dot"></span>
               </div>
             </div>
 
@@ -539,6 +600,27 @@
               </div>
             </div>
 
+            <!-- BLOK MODE MANUAL -->
+            <div class="pulse-panel-block" id="manual-panel-block" hidden>
+              <div class="mission-brief-card">
+                <div class="mission-brief-top">
+                  <strong class="mission-brief-title" id="manual-title">Gerakkan Tangan Manual</strong>
+                  <span class="mission-phase-pill mission-phase-pill--running" id="manual-pos-pill">y₀ = 0,00 m</span>
+                </div>
+                <p class="mission-story" id="manual-desc">
+                  Tahan &amp; goyangkan tangan karakter di kanvas pakai mouse!
+                </p>
+                <div class="pulse-actions-row">
+                  <button type="button" class="btn btn--cream btn--xs" data-action="sim-reset"
+                    title="Hapus gelombang &amp; tenangkan media (Pintasan: R)">
+                    <svg class="ui-ico ui-ico--xs">
+                      <use href="#ico-reset"></use>
+                    </svg> Tenangkan / Reset
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <!-- BLOK MODE PULSA -->
             <div class="pulse-panel-block" id="pulse-panel-block" hidden>
               <div class="mission-brief-card">
@@ -557,7 +639,7 @@
                     <span id="btn-send-pulse-label">Kirim Pulsa</span>
                   </button>
                   <button type="button" class="btn btn--cream btn--xs" data-action="sim-reset"
-                    title="Hapus pulsa aktif">
+                    title="Hapus pulsa aktif (Pintasan: R)">
                     <svg class="ui-ico ui-ico--xs">
                       <use href="#ico-reset"></use>
                     </svg> Reset
@@ -574,11 +656,11 @@
             <!-- Derived Readout Cards -->
             <div class="readout-grid">
               <div class="readout-card">
-                <span class="readout-label">Panjang Gelombang (λ)</span>
+                <span class="readout-label" id="readout-lbl-1">Panjang Gelombang (λ)</span>
                 <strong class="readout-val" id="readout-lambda">2,50 m</strong>
               </div>
               <div class="readout-card">
-                <span class="readout-label">Periode (T)</span>
+                <span class="readout-label" id="readout-lbl-2">Periode (T)</span>
                 <strong class="readout-val" id="readout-period">1,00 s</strong>
               </div>
             </div>
@@ -629,12 +711,14 @@
 
             <!-- Playback Controls (Khusus Mode Eksplorasi) -->
             <div class="sim-playback-row" id="sim-playback-row">
-              <button type="button" class="btn btn--green btn--sm" id="btn-sim-playpause" data-action="sim-playpause">
+              <button type="button" class="btn btn--green btn--sm" id="btn-sim-playpause" data-action="sim-playpause"
+                title="Jalankan atau jeda simulasi (Pintasan: Spasi)">
                 <svg class="ui-ico ui-ico--xs">
                   <use href="#ico-play"></use>
                 </svg> PLAY
               </button>
-              <button type="button" class="btn btn--cream btn--sm" id="btn-sim-reset" data-action="sim-reset">
+              <button type="button" class="btn btn--cream btn--sm" id="btn-sim-reset" data-action="sim-reset"
+                title="Atur ulang simulasi (Pintasan: R)">
                 <svg class="ui-ico ui-ico--xs">
                   <use href="#ico-reset"></use>
                 </svg> RESET
@@ -702,25 +786,25 @@
   </div>
 
   <!-- Template HTML (ikon SVG, latar Home, 8 modal) dimuat sinkron sebelum skrip logika -->
-  <script src="js/templates/icons.js"></script>
+  <script src="js/templates/icons.js?v=hd12"></script>
   <script src="js/templates/home-bg.js"></script>
-  <script src="js/templates/modals.js"></script>
+  <script src="js/templates/modals.js?v=hd12"></script>
 
   <!-- Urutan muat penting: semua file berbagi satu lingkup global (tanpa modul ES agar tetap jalan saat dibuka langsung dari file) -->
   <script src="js/00-helpers.js"></script>
   <script src="js/01-config.js"></script>
-  <script src="js/02-physics.js"></script>
+  <script src="js/02-physics.js?v=hd13"></script>
   <script src="js/03-storage.js"></script>
-  <script src="js/04-audio.js"></script>
+  <script src="js/04-audio.js?v=hd8"></script>
   <script src="js/05-assets.js?v=hd4"></script>
   <script src="js/06-formulas.js"></script>
-  <script src="js/07-missions.js"></script>
+  <script src="js/07-missions.js?v=hd12"></script>
   <script src="js/08a-painter-scene.js"></script>
   <script src="js/08b-painter-character.js?v=hd4"></script>
-  <script src="js/08c-painter-waves.js"></script>
-  <script src="js/09-ui.js"></script>
-  <script src="js/10-renderers.js"></script>
-  <script src="js/11-main.js"></script>
+  <script src="js/08c-painter-waves.js?v=hd12"></script>
+  <script src="js/09-ui.js?v=hd13"></script>
+  <script src="js/10-renderers.js?v=hd12"></script>
+  <script src="js/11-main.js?v=hd13"></script>
 </body>
 
 </html>

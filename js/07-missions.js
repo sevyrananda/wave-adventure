@@ -373,14 +373,17 @@ function showMissionResultModal(mission, res) {
 
 function renderMissionPanelUI() {
   const mode = appState.simMode;
+  const isManual = mode === 'manual';
   const isExplore = mode === 'explore';
   const isPulse = mode === 'pulse';
   const isMission = mode === 'mission';
 
+  const manualBlock = document.getElementById('manual-panel-block');
+  if (manualBlock) manualBlock.hidden = !isManual;
   document.getElementById('mission-panel-block').hidden = !isMission;
   document.getElementById('mission-action-row').hidden = !isMission;
   document.getElementById('pulse-panel-block').hidden = !isPulse;
-  // Bar bawah kanvas selalu tampil agar Energi terlihat di semua mode; Slow-Mo & Ujung hanya untuk Eksplorasi & Pulsa
+  // Bar bawah kanvas selalu tampil agar Energi terlihat di semua mode; Slow-Mo & Ujung untuk Manual, Osilasi & Pulsa
   document.getElementById('explore-extras').hidden = false;
   const speedGrp = document.getElementById('hud-speed-group');
   const bndGrp = document.getElementById('boundary-option-block');
@@ -388,14 +391,33 @@ function renderMissionPanelUI() {
   if (speedGrp) speedGrp.hidden = isMission;
   if (bndGrp) bndGrp.hidden = isMission;
   if (misNote) misNote.hidden = !isMission;
-  document.getElementById('sim-playback-row').hidden = isMission || isPulse;
+  document.getElementById('sim-playback-row').hidden = isMission || isPulse || isManual;
 
+  document.getElementById('tab-mode-manual')?.classList.toggle('mode-tab--active', isManual);
   document.getElementById('tab-mode-explore')?.classList.toggle('mode-tab--active', isExplore);
   document.getElementById('tab-mode-pulse')?.classList.toggle('mode-tab--active', isPulse);
   document.getElementById('tab-mode-mission')?.classList.toggle('mode-tab--active', isMission);
+  document.getElementById('tab-mode-manual')?.setAttribute('aria-selected', String(isManual));
   document.getElementById('tab-mode-explore')?.setAttribute('aria-selected', String(isExplore));
   document.getElementById('tab-mode-pulse')?.setAttribute('aria-selected', String(isPulse));
   document.getElementById('tab-mode-mission')?.setAttribute('aria-selected', String(isMission));
+
+  if (isManual) {
+    const isL1 = appState.activeLevel === 1;
+    const titleEl = document.getElementById('manual-title');
+    const descEl = document.getElementById('manual-desc');
+    const pillEl = document.getElementById('manual-pos-pill');
+    if (titleEl) titleEl.textContent = isL1 ? 'Gerakkan Tali Manual' : 'Dorong Pegas Manual';
+    if (descEl) {
+      descEl.textContent = isL1
+        ? 'Tahan & goyangkan tangan karakter naik-turun pakai mouse!'
+        : 'Tahan & goyangkan tangan karakter maju-mundur pakai mouse!';
+    }
+    if (pillEl) {
+      const hPos = manualRuntime.states[appState.activeLevel]?.handPos || 0;
+      pillEl.textContent = `${isL1 ? 'y₀' : 'ξ₀'} = ${fmtId(hPos, 2)} m`;
+    }
+  }
 
   if (isPulse) {
     const isL1 = appState.activeLevel === 1;

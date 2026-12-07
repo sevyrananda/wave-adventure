@@ -87,6 +87,22 @@
       <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 1 2 16.5z" />
       <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 0 2.5-2.5z" />
     </symbol>
+    <symbol id="ico-probe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"
+      stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="7" />
+      <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+      <line x1="12" y1="2" x2="12" y2="5" />
+      <line x1="12" y1="19" x2="12" y2="22" />
+      <line x1="2" y1="12" x2="5" y2="12" />
+      <line x1="19" y1="12" x2="22" y2="12" />
+    </symbol>
+    <symbol id="ico-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 11V6a1.5 1.5 0 0 0-3 0v4" />
+      <path d="M15 10V4.5a1.5 1.5 0 0 0-3 0V10" />
+      <path d="M12 10V5.5a1.5 1.5 0 0 0-3 0V12" />
+      <path d="M9 11.5l-1.6-1.6a1.6 1.6 0 0 0-2.3 2.3l3.9 4.8A6 6 0 0 0 13.7 19H15a5 5 0 0 0 5-5v-3a1.5 1.5 0 0 0-3 0" />
+    </symbol>
   </svg>
 `;
 })();

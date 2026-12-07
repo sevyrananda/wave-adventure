@@ -24,8 +24,8 @@
             <div class="howto-card">
               <div class="howto-card-ico"><span class="step-num">2</span></div>
               <div class="howto-card-body">
-                <strong>Uji Coba di Eksplorasi &amp; Pulsa</strong>
-                <p>Geser <span class="howto-key">A</span> <span class="howto-key">f</span> <span class="howto-key">v</span>, uji ujung <span class="howto-key">Terikat</span> / <span class="howto-key">Bebas</span>, atau kirim 1 <strong>Pulsa</strong> untuk melihat pantulan.</p>
+                <strong>Manual, Osilasi, Pulsa &amp; Probe</strong>
+                <p>Goyangkan tangan langsung di <span class="howto-key">Manual</span>, atur <span class="howto-key">A</span> <span class="howto-key">f</span> <span class="howto-key">v</span> di <span class="howto-key">Osilasi</span>, kirim 1 <span class="howto-key">Pulsa</span>, atau bidik gelombang pakai <span class="howto-key">Probe ⊕</span>.</p>
               </div>
             </div>
 
@@ -40,8 +40,8 @@
             <div class="howto-card">
               <div class="howto-card-ico"><span class="step-num">4</span></div>
               <div class="howto-card-body">
-                <strong>Buka Materi &amp; Rumus Kapan Saja</strong>
-                <p>Pakai <span class="howto-key">Bandingkan</span>, ikon <span class="howto-key">Buku Materi</span>, dan <span class="howto-key">Rumus KaTeX</span> untuk cek konsep &amp; hitungannya.</p>
+                <strong>Materi, Rumus &amp; Pintasan Cepat</strong>
+                <p>Buka <span class="howto-key">Bandingkan</span>, <span class="howto-key">Buku Materi</span>, &amp; <span class="howto-key">Rumus KaTeX</span>. Pintasan simulasi: <span class="howto-key">Spasi</span> Play/Pause, <span class="howto-key">P</span> Probe, <span class="howto-key">R</span> Reset.</p>
               </div>
             </div>
           </div>
@@ -76,8 +76,8 @@
               <span>Tali &amp; Pegas</span>
             </div>
             <div class="about-stat">
-              <strong>3 Mode</strong>
-              <span>Eksplorasi, Pulsa, Misi</span>
+              <strong>4 Mode</strong>
+              <span>Manual, Osilasi, Pulsa, Misi</span>
             </div>
             <div class="about-stat">
               <strong>6 Misi</strong>

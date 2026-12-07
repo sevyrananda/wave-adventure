@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const dir = 'c:\\Users\\Dell\\Downloads\\crypty';
+const dir = path.join(__dirname, '..');
 const tplDir = path.join(dir, 'js', 'templates');
 const tplHtml = fs.existsSync(tplDir)
   ? fs.readdirSync(tplDir).filter((f) => f.endsWith('.js')).sort().map((f) => fs.readFileSync(path.join(tplDir, f), 'utf8')).join('\n')

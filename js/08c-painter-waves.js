@@ -425,6 +425,47 @@ function drawLiveTransverseWave(ctx, startX, endX, midY, pxPerMeter, opts, canva
   // Saat Mode Misi di Fase Atur (waveFrontX === 0), tampilkan label ringkas saja
   if (waveFrontX <= 0.1) return;
 
+  // Mode Manual: tampilkan arah getar, arah rambat, garis keseimbangan, dan puncak/lembah tertinggi dari goyangan tangan
+  if (appState.simMode === 'manual') {
+    if (opts.showVib) {
+      const vibX = startX + 36;
+      const vibTop = Math.max(54, midY - maxAmpPx - 58);
+      drawCalloutPill(ctx, vibX + 18, vibTop, 'Goyang Tangan ↕', '#fdf5e2');
+      drawArrow(ctx, vibX - 18, midY - 22, vibX - 18, midY + 22, '#8d5324', true, 2.6);
+    }
+    if (opts.showProp) {
+      const propY = Math.max(58, midY - maxAmpPx - 64);
+      drawCalloutPill(ctx, endX - 96, propY, `Arah Rambat (v = ${fmtId(transversePhysics.v, 1)} m/s)`, '#fdf5e2');
+      drawArrow(ctx, endX - 170, propY + 22, endX - 24, propY + 22, INK, false, 2.8);
+    }
+    if (opts.showCrest) {
+      let maxPt = null;
+      let minPt = null;
+      for (let i = 10; i < points.length - 10; i++) {
+        const pt = points[i];
+        if (pt.yMeters > 0.25 && (!maxPt || pt.yMeters > maxPt.yMeters)) maxPt = pt;
+        if (pt.yMeters < -0.25 && (!minPt || pt.yMeters < minPt.yMeters)) minPt = pt;
+      }
+      if (maxPt) {
+        const ly = Math.max(56, maxPt.y - 30);
+        drawArrow(ctx, maxPt.x, ly + 12, maxPt.x, maxPt.y - 8, INK, false, 2);
+        drawCalloutPill(ctx, maxPt.x, ly, 'Puncak', '#fff8e7');
+      }
+      if (minPt) {
+        const ly = Math.min(canvasH - 24, minPt.y + 32);
+        drawArrow(ctx, minPt.x, ly - 12, minPt.x, minPt.y + 8, INK, false, 2);
+        drawCalloutPill(ctx, minPt.x, ly, 'Lembah', '#fff8e7');
+      }
+    }
+    if (opts.showEq) {
+      const eqLabelX = Math.min(canvasW - 95, startX + span * 0.72);
+      const eqLabelY = Math.min(canvasH - 22, midY + 46);
+      drawArrow(ctx, eqLabelX, eqLabelY - 13, eqLabelX, midY + 4, 'rgba(59, 35, 20, 0.7)', false, 1.8);
+      drawCalloutPill(ctx, eqLabelX, eqLabelY, 'Garis Keseimbangan', '#f4ecd8');
+    }
+    return;
+  }
+
   // Mode Pulsa: tampilkan callout yang menunjuk langsung pada puncak pulsa aktif (bukan gelombang periodik)
   if (appState.simMode === 'pulse') {
     if (opts.showVib) {
@@ -914,4 +955,136 @@ function renderLevelPreviews() {
     }
     drawHelicalSpring(ctx, xs, midY, 6.5, 21, null, 0.72);
   }
+}
+
+/* ------------------------------------------------------------------------
+   SENSOR PROBE TARGET (⊕) INTERAKTIF DI KANVAS SIMULASI
+   ------------------------------------------------------------------------ */
+function drawProbeSensorOverlay(ctx, startX, endX, eqY, scalePx, waveFrontX, time) {
+  if (!appState.probe || !appState.probe.enabled) return;
+  const isL1 = appState.activeLevel === 1;
+  const phys = getActivePhysics();
+  const L = isL1 ? transversePhysics.ropeLength : longitudinalPhysics.slinkyLength;
+  const span = Math.max(10, endX - startX);
+
+  probeRuntime.startX = startX;
+  probeRuntime.endX = endX;
+  probeRuntime.eqY = eqY;
+  probeRuntime.scalePx = scalePx;
+  probeRuntime.L = L;
+
+  const tx = appState.probe.tx;
+  const ty = appState.probe.ty;
+  if (tx === null || ty === null) {
+    appState.probe.locked = false;
+    return;
+  }
+
+  // Cek apakah bidikan ⊕ sedang diarahkan ke area tali / pegas
+  const inHorizRange = tx >= startX - 12 && tx <= endX + 12;
+  const xM = Math.max(0, Math.min(L, ((tx - startX) / span) * L));
+  const eqCanvasX = startX + (xM / L) * span;
+
+  let waveX = eqCanvasX;
+  let waveY = eqY;
+  let inVertRange = false;
+
+  if (isL1) {
+    const yM = transversePhysics.displacementAt(xM, transversePhysics.simTime, waveFrontX);
+    waveY = eqY - yM * scalePx;
+    const distToRope = Math.abs(ty - waveY);
+    const bandHalf = Math.max(30, phys.A * scalePx + 18);
+    inVertRange = distToRope <= 28 || (phys.playing && Math.abs(ty - eqY) <= bandHalf);
+  } else {
+    const pxPerMeterX = span / L;
+    const xiM = longitudinalPhysics.displacementAt(xM, longitudinalPhysics.simTime, waveFrontX);
+    waveX = eqCanvasX + xiM * pxPerMeterX;
+    inVertRange = Math.abs(ty - eqY) <= scalePx + 24;
+  }
+
+  const wasLocked = Boolean(appState.probe.locked);
+  const locked = inHorizRange && inVertRange;
+  if (locked && !wasLocked && typeof audio?.playProbeLock === 'function') {
+    audio.playProbeLock();
+  }
+  appState.probe.locked = locked;
+  appState.probe.x = xM;
+  probeRuntime.pinX = waveX;
+  probeRuntime.pinY = waveY;
+
+  if (!locked) return;
+
+  // Saat target ⊕ mengunci gelombang, tampilkan sorotan laser/titik ukur tepat pada partikel gelombang!
+  ctx.save();
+
+  // Garis penghubung halus dari pusat bidikan ⊕ ke partikel gelombang yang sedang diukur
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = 'rgba(14, 159, 146, 0.72)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(tx, ty);
+  ctx.lineTo(waveX, waveY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Garis simpangan dari titik setimbang (eqCanvasX, eqY) ke posisi partikel saat ini
+  if (Math.hypot(waveX - eqCanvasX, waveY - eqY) > 2) {
+    ctx.strokeStyle = '#0d9488';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(eqCanvasX, eqY);
+    ctx.lineTo(waveX, waveY);
+    ctx.stroke();
+  }
+
+  // Titik sensor aktif bercahaya tepat di tali / lilitan pegas
+  const glowR = 11 + Math.sin(time * 7) * 1.5;
+  ctx.beginPath();
+  ctx.arc(waveX, waveY, glowR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(46, 230, 210, 0.32)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.arc(waveX, waveY, 6.6, 0, Math.PI * 2);
+  ctx.fillStyle = '#2ee6d2';
+  ctx.fill();
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(waveX, waveY, 2.4, 0, Math.PI * 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fill();
+
+  ctx.restore();
+}
+
+function drawManualHandHandle(ctx, hx, hy, isL1, isDragging, time) {
+  ctx.save();
+  const pulse = isDragging ? 1 : 0.85 + Math.sin(time * 5.2) * 0.15;
+  const r = (isDragging ? 20 : 18) * pulse;
+
+  // Lingkaran cahaya penanda bahwa tangan karakter bisa di-drag dengan mouse
+  ctx.beginPath();
+  ctx.arc(hx, hy, r + 5, 0, Math.PI * 2);
+  ctx.fillStyle = isDragging ? 'rgba(82, 227, 212, 0.34)' : 'rgba(255, 198, 66, 0.32)';
+  ctx.fill();
+
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.arc(hx, hy, r, 0, Math.PI * 2);
+  ctx.strokeStyle = isDragging ? '#0d9488' : '#d97706';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Panah kecil penunjuk arah goyangan tangan (↕ untuk tali, ↔ untuk slinky)
+  const col = isDragging ? '#0b5d56' : '#92400e';
+  if (isL1) {
+    drawArrow(ctx, hx - 24, hy - 18, hx - 24, hy + 18, col, true, 2.5);
+  } else {
+    drawArrow(ctx, hx - 18, hy - 26, hx + 18, hy - 26, col, true, 2.5);
+  }
+  ctx.restore();
 }

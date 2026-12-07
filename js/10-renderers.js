@@ -214,6 +214,12 @@ function renderSimulationCanvas(time, dt) {
 
   if (appState.simMode === 'mission') {
     stepMissionPhysics(dt);
+  } else if (appState.simMode === 'manual') {
+    if (getActivePhysics().playing) {
+      const scaledDt = Math.min(dt, 0.05) * appState.animSpeed;
+      manualRuntime.step(appState.activeLevel, scaledDt);
+      getActivePhysics().simTime += scaledDt;
+    }
   } else {
     getActivePhysics().step(dt * appState.animSpeed);
     if (appState.simMode === 'pulse') {
@@ -268,7 +274,16 @@ function renderSimulationCanvas(time, dt) {
 
     drawLiveTransverseWave(ctx, rig.handX, postX, rig.eqY, pxPerMeter, appState.visualOpts, w, h, waveFrontX, rig.handY);
     drawMissionTargetOverlay(ctx, rig.handX - 2, postX, rig.eqY, pxPerMeter, time);
+    drawProbeSensorOverlay(ctx, rig.handX, postX, rig.eqY, pxPerMeter, waveFrontX, time);
     drawAnimatedHoldingCharacter(ctx, charFootX, charFootY, charH, rig);
+    if (appState.simMode === 'manual') {
+      const mSt = manualRuntime.states[1];
+      mSt.grabX = rig.handX;
+      mSt.grabY = rig.handY;
+      mSt.eqCoord = rig.eqY;
+      mSt.pxPerM = pxPerMeter;
+      drawManualHandHandle(ctx, rig.handX, rig.handY, true, mSt.dragging, time);
+    }
   } else {
     const scale = charH / 239;
     const drawW = 123.2 * scale;
@@ -292,17 +307,153 @@ function renderSimulationCanvas(time, dt) {
 
     drawLiveLongitudinalSlinky(ctx, eqStartX, eqEndX, rig.eqY, coilRadius, appState.visualOpts, w, h, waveFrontX);
     drawMissionTargetOverlay(ctx, eqStartX, eqEndX, rig.eqY, coilRadius, time);
+    drawProbeSensorOverlay(ctx, eqStartX, eqEndX, rig.eqY, coilRadius, waveFrontX, time);
     drawAnimatedHoldingCharacter(ctx, charFootX, charFootY, charH, rig);
+    if (appState.simMode === 'manual') {
+      const mSt = manualRuntime.states[2];
+      mSt.grabX = rig.handX;
+      mSt.grabY = rig.handY;
+      mSt.eqCoord = handEqX;
+      mSt.pxPerM = pxPerMeterX;
+      drawManualHandHandle(ctx, rig.handX, rig.handY, false, mSt.dragging, time);
+    }
   }
 
   // Petunjuk ramah di kanvas saat simulasi masih dalam kondisi diam/siap
-  if (appState.simMode === 'explore' && phys.simTime === 0 && !phys.playing) {
-    drawCalloutPill(ctx, w * 0.54, 48, '▶ Klik PLAY di panel kanan untuk memulai gelombang', '#fffaf0', INK);
+  if (appState.simMode === 'manual') {
+    const mSt = manualRuntime.states[appState.activeLevel];
+    const pillEl = document.getElementById('manual-pos-pill');
+    if (pillEl && mSt) {
+      const sym = appState.activeLevel === 1 ? 'y₀' : 'ξ₀';
+      const sign = mSt.handPos > 0.005 ? '+' : '';
+      pillEl.textContent = `${sym} = ${sign}${fmtId(Math.abs(mSt.handPos) < 0.005 ? 0 : mSt.handPos, 2)} m`;
+    }
+    const energyJ = manualRuntime.computeEnergy(appState.activeLevel);
+    const maxRefEnergy = appState.activeLevel === 1 ? 35 : 20;
+    const energyPct = energyJ < 0.005 ? 0 : Math.max(4, Math.min(100, Math.round((energyJ / maxRefEnergy) * 100)));
+    const energyEl = document.getElementById('energy-val');
+    const energyBar = document.getElementById('energy-bar-fill');
+    if (energyEl) energyEl.textContent = `${fmtId(energyJ, 2)} J`;
+    if (energyBar) energyBar.style.width = `${energyPct}%`;
+
+    if (mSt && !mSt.hasMoved) {
+      const manualPrompt = appState.activeLevel === 1
+        ? '✋ Tahan & goyangkan tangan karakter NAIK–TURUN pakai mouse!'
+        : '✋ Tahan & goyangkan tangan karakter MAJU–MUNDUR pakai mouse!';
+      drawCalloutPill(ctx, w * 0.54, 48, manualPrompt, '#fffaf0', INK);
+    }
+  } else if (appState.simMode === 'explore' && phys.simTime === 0 && !phys.playing) {
+    drawCalloutPill(ctx, w * 0.54, 48, '▶ Klik PLAY di panel kanan untuk memulai osilasi gelombang', '#fffaf0', INK);
   } else if (appState.simMode === 'pulse' && pulseRuntime.getActiveCount(appState.activeLevel) === 0) {
     const pulsePrompt = appState.activeLevel === 1
       ? '⚡ Klik KIRIM PULSA TALI untuk mengirim satu getaran'
       : '⚡ Klik DORONG PULSA SLINKY untuk mengirim satu rapatan';
     drawCalloutPill(ctx, w * 0.54, 48, pulsePrompt, '#fffaf0', INK);
+  }
+
+  if (appState.probe && appState.probe.enabled) {
+    updateProbeReadoutAndScope(waveFrontX);
+  }
+}
+
+function updateProbeReadoutAndScope(waveFrontX) {
+  const card = document.getElementById('probe-card');
+  const xValEl = document.getElementById('probe-x-val');
+  const dispValEl = document.getElementById('probe-disp-val');
+  const velValEl = document.getElementById('probe-vel-val');
+  const pillEl = document.getElementById('probe-state-pill');
+  if (!card) return;
+
+  const locked = Boolean(appState.probe.locked);
+  card.classList.toggle('probe-gadget--locked', locked);
+
+  // Saat bidikan ⊕ belum diarahkan ke gelombang, tampilkan status siaga "—" (persis seperti probe PhET!)
+  if (!locked) {
+    if (xValEl) xValEl.textContent = '—';
+    if (dispValEl) dispValEl.textContent = '—';
+    if (velValEl) velValEl.textContent = '—';
+    if (pillEl) {
+      pillEl.className = 'probe-status-pill';
+      pillEl.textContent = 'Bidik gelombang';
+    }
+    return;
+  }
+
+  const isL1 = appState.activeLevel === 1;
+  const phys = getActivePhysics();
+  const L = isL1 ? transversePhysics.ropeLength : longitudinalPhysics.slinkyLength;
+  const x = Math.max(0, Math.min(L, appState.probe.x));
+  const tNow = phys.simTime;
+
+  const disp = phys.displacementAt(x, tNow, waveFrontX);
+  const vel = isL1
+    ? transversePhysics.verticalVelocityAt(x, tNow, waveFrontX)
+    : longitudinalPhysics.horizontalVelocityAt(x, tNow, waveFrontX);
+
+  const fmtSigned = (n, dec = 2) => `${n > 0.004 ? '+' : ''}${fmtId(Math.abs(n) < 0.004 ? 0 : n, dec)}`;
+  if (xValEl) xValEl.textContent = `${fmtId(x, 2)} m`;
+  if (dispValEl) dispValEl.textContent = `${fmtSigned(disp, isL1 ? 2 : 3)} m`;
+  if (velValEl) velValEl.textContent = `${fmtSigned(vel, 2)} m/s`;
+
+  if (pillEl) {
+    pillEl.className = 'probe-status-pill probe-status-pill--locked';
+    const standingReady =
+      appState.simMode === 'explore' &&
+      tNow > 0 &&
+      (waveFrontX === Infinity || waveFrontX >= 2 * L - x + 0.3);
+
+    if (tNow === 0 && appState.simMode !== 'pulse') {
+      pillEl.textContent = 'Terkunci • Diam';
+    } else if (standingReady && (appState.endBoundary === 'fixed' || appState.endBoundary === 'free')) {
+      const standFactor = appState.endBoundary === 'fixed'
+        ? Math.abs(Math.sin(phys.k * (L - x)))
+        : Math.abs(Math.cos(phys.k * (L - x)));
+      if (standFactor < 0.09) {
+        pillEl.textContent = 'Simpul (Diam)';
+        pillEl.className = 'probe-status-pill probe-status-pill--node';
+      } else if (standFactor > 0.96) {
+        pillEl.textContent = 'Perut (Maks)';
+        pillEl.className = 'probe-status-pill probe-status-pill--warm';
+      } else if (!isL1) {
+        const ratioPct = Math.round(longitudinalPhysics.localDensityRatioAt(x, tNow, waveFrontX) * 100);
+        if (ratioPct <= 88) {
+          pillEl.textContent = `Rapatan (${ratioPct}%)`;
+          pillEl.className = 'probe-status-pill probe-status-pill--warm';
+        } else if (ratioPct >= 112) {
+          pillEl.textContent = `Renggangan (${ratioPct}%)`;
+          pillEl.className = 'probe-status-pill probe-status-pill--cool';
+        } else {
+          pillEl.textContent = `Normal (${ratioPct}%)`;
+        }
+      } else if (disp > phys.A * 0.55) {
+        pillEl.textContent = 'Puncak ▲';
+        pillEl.className = 'probe-status-pill probe-status-pill--warm';
+      } else if (disp < -phys.A * 0.55) {
+        pillEl.textContent = 'Lembah ▼';
+        pillEl.className = 'probe-status-pill probe-status-pill--cool';
+      } else {
+        pillEl.textContent = 'Terkunci ●';
+      }
+    } else if (!isL1) {
+      const ratioPct = Math.round(longitudinalPhysics.localDensityRatioAt(x, tNow, waveFrontX) * 100);
+      if (ratioPct <= 90) {
+        pillEl.textContent = `Rapatan (${ratioPct}%)`;
+        pillEl.className = 'probe-status-pill probe-status-pill--warm';
+      } else if (ratioPct >= 110) {
+        pillEl.textContent = `Renggangan (${ratioPct}%)`;
+        pillEl.className = 'probe-status-pill probe-status-pill--cool';
+      } else {
+        pillEl.textContent = `Normal (${ratioPct}%)`;
+      }
+    } else if (disp > phys.A * 0.65) {
+      pillEl.textContent = 'Puncak ▲';
+      pillEl.className = 'probe-status-pill probe-status-pill--warm';
+    } else if (disp < -phys.A * 0.65) {
+      pillEl.textContent = 'Lembah ▼';
+      pillEl.className = 'probe-status-pill probe-status-pill--cool';
+    } else {
+      pillEl.textContent = 'Terkunci ●';
+    }
   }
 }
 

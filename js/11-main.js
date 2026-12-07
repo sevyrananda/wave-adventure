@@ -88,6 +88,10 @@ function bindEvents() {
         markSimVisited(appState.activeLevel);
         if (appState.simMode === 'mission') {
           resetMissionToSetup(true);
+        } else if (appState.simMode === 'manual') {
+          manualRuntime.clear(appState.activeLevel);
+          getActivePhysics().simTime = 0;
+          getActivePhysics().playing = true;
         } else if (appState.simMode === 'pulse') {
           pulseRuntime.clear(appState.activeLevel);
           getActivePhysics().simTime = 0;
@@ -170,13 +174,21 @@ function bindEvents() {
       case 'sim-playpause': {
         const phys = getActivePhysics();
         phys.playing = !phys.playing;
+        if (phys.playing) {
+          if (appState.activeLevel === 1) audio.playRopeWhoosh();
+          else audio.playSpringPush();
+        }
         updateLivePhysicsUI();
         break;
       }
       case 'sim-reset': {
         const phys = getActivePhysics();
         phys.reset();
-        if (appState.simMode === 'pulse') {
+        if (appState.simMode === 'manual') {
+          manualRuntime.clear(appState.activeLevel);
+          phys.playing = true;
+          renderMissionPanelUI();
+        } else if (appState.simMode === 'pulse') {
           pulseRuntime.clear(appState.activeLevel);
           renderMissionPanelUI();
         }
@@ -193,6 +205,9 @@ function bindEvents() {
         }
         break;
       }
+      case 'toggle-probe':
+        toggleProbe();
+        break;
       case 'toggle-edu':
         toggleEduPanel();
         break;
@@ -246,6 +261,106 @@ function bindEvents() {
     if (appState.activeLevel === 2) longitudinalPhysics.enforceSafeAmplitude();
     updateLivePhysicsUI();
   });
+  // Interaksi drag tangan karakter langsung di kanvas pada Mode Manual
+  const simCanvasEl = document.getElementById('sim-canvas');
+  if (simCanvasEl && typeof simCanvasEl.addEventListener === 'function') {
+    const getCanvasPos = (ev) => {
+      const rect = simCanvasEl.getBoundingClientRect();
+      return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    };
+    const isNearHand = (pos) => {
+      if (appState.simMode !== 'manual') return false;
+      const st = manualRuntime.states[appState.activeLevel];
+      if (!st) return false;
+      return Math.hypot(pos.x - st.grabX, pos.y - st.grabY) <= 58 || (pos.x <= st.grabX + 38 && Math.abs(pos.y - st.grabY) <= 68);
+    };
+    const applyHandDrag = (pos) => {
+      const lvl = appState.activeLevel;
+      const st = manualRuntime.states[lvl];
+      if (!st || !st.pxPerM) return;
+      if (lvl === 1) {
+        const yM = (st.eqCoord - pos.y) / st.pxPerM;
+        manualRuntime.setTargetHand(1, yM);
+      } else {
+        const xiM = (pos.x - st.eqCoord) / st.pxPerM;
+        manualRuntime.setTargetHand(2, xiM);
+      }
+    };
+
+    simCanvasEl.addEventListener('pointerdown', (ev) => {
+      if (appState.simMode !== 'manual') return;
+      const pos = getCanvasPos(ev);
+      if (isNearHand(pos)) {
+        const lvl = appState.activeLevel;
+        const st = manualRuntime.states[lvl];
+        st.dragging = true;
+        getActivePhysics().playing = true;
+        simCanvasEl.setPointerCapture?.(ev.pointerId);
+        applyHandDrag(pos);
+        simCanvasEl.style.cursor = 'grabbing';
+        if (lvl === 1) audio.playRopeWhoosh();
+        else audio.playSpringPush();
+        ev.preventDefault();
+      }
+    });
+    simCanvasEl.addEventListener('pointermove', (ev) => {
+      if (appState.simMode !== 'manual') {
+        if (simCanvasEl.style.cursor) simCanvasEl.style.cursor = '';
+        return;
+      }
+      const pos = getCanvasPos(ev);
+      const st = manualRuntime.states[appState.activeLevel];
+      if (st?.dragging) {
+        applyHandDrag(pos);
+        simCanvasEl.style.cursor = 'grabbing';
+      } else {
+        simCanvasEl.style.cursor = isNearHand(pos) ? 'grab' : '';
+      }
+    });
+    const endHandDrag = () => {
+      const lvl = appState.activeLevel;
+      const st = manualRuntime.states[lvl];
+      if (st?.dragging) {
+        st.dragging = false;
+        // Begitu mouse dilepas, tangan otomatis kembali mulus ke titik setimbang (0 m) sehingga 1 hentakan = 1 gelombang!
+        manualRuntime.setTargetHand(lvl, 0);
+        simCanvasEl.style.cursor = '';
+      }
+    };
+    simCanvasEl.addEventListener('pointerup', endHandDrag);
+    simCanvasEl.addEventListener('pointercancel', endHandDrag);
+  }
+
+  // Interaksi drag satu kesatuan Probe Target (geser kotak atau lensa ⊕ langsung ke gelombang!)
+  const probeCardEl = document.getElementById('probe-card');
+  const stageFrameEl = document.getElementById('sim-stage-frame');
+  const reticleEl = document.getElementById('probe-reticle');
+  if (probeCardEl && stageFrameEl && typeof probeCardEl.addEventListener === 'function') {
+    let probeDrag = null;
+    probeCardEl.addEventListener('pointerdown', (ev) => {
+      if (ev.target.closest('button')) return;
+      const stageRect = stageFrameEl.getBoundingClientRect();
+      const retRect = reticleEl ? reticleEl.getBoundingClientRect() : probeCardEl.getBoundingClientRect();
+      const curTx = retRect.left + retRect.width * 0.5 - stageRect.left;
+      const curTy = retRect.top + retRect.height * 0.5 - stageRect.top;
+      probeDrag = {
+        dx: ev.clientX - stageRect.left - curTx,
+        dy: ev.clientY - stageRect.top - curTy,
+      };
+      probeCardEl.setPointerCapture?.(ev.pointerId);
+      ev.preventDefault();
+    });
+    probeCardEl.addEventListener('pointermove', (ev) => {
+      if (!probeDrag) return;
+      const stageRect = stageFrameEl.getBoundingClientRect();
+      appState.probe.tx = ev.clientX - stageRect.left - probeDrag.dx;
+      appState.probe.ty = ev.clientY - stageRect.top - probeDrag.dy;
+      positionProbeGadget();
+    });
+    const endProbeDrag = () => { probeDrag = null; };
+    probeCardEl.addEventListener('pointerup', endProbeDrag);
+    probeCardEl.addEventListener('pointercancel', endProbeDrag);
+  }
 
   document.querySelectorAll('.js-sound-toggle').forEach((btn) => {
     btn.addEventListener('click', () => audio.toggleMute());
@@ -255,6 +370,7 @@ function bindEvents() {
   document.getElementById('btn-test-sfx')?.addEventListener('click', () => audio.playUiClick(680));
   window.addEventListener('resize', () => {
     if (tourState.active) positionSpotlightStep();
+    if (appState.probe?.enabled) positionProbeGadget();
   });
 
   document.getElementById('chk-master-labels')?.addEventListener('change', (e) => {
@@ -289,7 +405,70 @@ function bindEvents() {
     if (e.target === modalBackdrop) closeModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !modalBackdrop.hidden) closeModal();
+    if (e.key === 'Escape') {
+      if (!modalBackdrop.hidden) closeModal();
+      else if (tourState.active) endSpotlightTour();
+      return;
+    }
+
+    // Pintasan keyboard cepat khusus di scene Simulasi (saat tidak ada modal / tur terbuka)
+    if (appState.currentScene !== 'simulation' || !modalBackdrop.hidden || tourState.active) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const tag = e.target?.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox')) {
+      return;
+    }
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (appState.simMode === 'explore' || appState.simMode === 'manual') {
+        const phys = getActivePhysics();
+        phys.playing = !phys.playing;
+        if (phys.playing) {
+          if (appState.activeLevel === 1) audio.playRopeWhoosh();
+          else audio.playSpringPush();
+        } else {
+          audio.playUiClick(520);
+        }
+        updateLivePhysicsUI();
+      } else if (appState.simMode === 'pulse') {
+        const phys = getActivePhysics();
+        if (pulseRuntime.getActiveCount(appState.activeLevel) === 0) {
+          phys.playing = true;
+          pulseRuntime.launch(appState.activeLevel);
+        } else {
+          phys.playing = !phys.playing;
+          audio.playUiClick(520);
+        }
+        updateLivePhysicsUI();
+      } else if (appState.simMode === 'mission' && missionRuntime.phase === 'setup') {
+        audio.playUiClick(620);
+        launchMissionExecution();
+      }
+    } else if (e.code === 'KeyP') {
+      e.preventDefault();
+      audio.playUiClick(600);
+      toggleProbe();
+    } else if (e.code === 'KeyR') {
+      e.preventDefault();
+      audio.playUiClick(480);
+      if (appState.simMode === 'mission') {
+        resetMissionToSetup(true);
+      } else {
+        const phys = getActivePhysics();
+        phys.reset();
+        if (appState.simMode === 'manual') {
+          manualRuntime.clear(appState.activeLevel);
+          phys.playing = true;
+          renderMissionPanelUI();
+        } else if (appState.simMode === 'pulse') {
+          pulseRuntime.clear(appState.activeLevel);
+          renderMissionPanelUI();
+        }
+        configureSlidersForLevel();
+        updateLivePhysicsUI();
+      }
+    }
   });
 }
 

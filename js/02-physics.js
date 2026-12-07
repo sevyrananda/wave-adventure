@@ -48,6 +48,9 @@ class TransverseWavePhysics {
    * bagian di depan wavefront (x > waveFrontX) belum bergetar (0).
    */
   displacementAt(x, t = this.simTime, waveFrontX = Infinity) {
+    if (appState.simMode === 'manual') {
+      return manualRuntime.evalDisplacement(1, x);
+    }
     if (appState.simMode === 'pulse') {
       return pulseRuntime.evalDisplacement(1, x, t);
     }
@@ -75,20 +78,25 @@ class TransverseWavePhysics {
   }
 
   verticalVelocityAt(x, t = this.simTime, waveFrontX = Infinity) {
+    if (appState.simMode === 'manual') {
+      return manualRuntime.evalVelocity(1, x);
+    }
     if (appState.simMode === 'pulse') {
       return pulseRuntime.evalVelocity(1, x, t);
     }
     if (x > waveFrontX) return 0;
+    const env = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - x, 0.35) : 1;
+    const refEnv = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - (2 * this.ropeLength - x), 0.5) : 1;
     const vInc = -this.A * this.omega * Math.cos(this.k * x - this.omega * t + this.phi0);
     if (appState.simMode === 'explore' && appState.endBoundary === 'fixed') {
       const vRef = this.A * this.omega * Math.cos(this.k * (2 * this.ropeLength - x) - this.omega * t + this.phi0);
-      return REFLECT_SCALE.transverse * (vInc + vRef);
+      return env * REFLECT_SCALE.transverse * (vInc + refEnv * vRef);
     }
     if (appState.simMode === 'explore' && appState.endBoundary === 'free') {
       const vRef = -this.A * this.omega * Math.cos(this.k * (2 * this.ropeLength - x) - this.omega * t + this.phi0);
-      return REFLECT_SCALE.transverse * (vInc + vRef);
+      return env * REFLECT_SCALE.transverse * (vInc + refEnv * vRef);
     }
-    return vInc;
+    return env * vInc;
   }
 
   getCrests(minX = 0.25, maxX = this.ropeLength - 0.25) {
@@ -185,6 +193,9 @@ class LongitudinalWavePhysics {
   }
 
   displacementAt(x0, t = this.simTime, waveFrontX = Infinity) {
+    if (appState.simMode === 'manual') {
+      return manualRuntime.evalDisplacement(2, x0);
+    }
     if (appState.simMode === 'pulse') {
       return pulseRuntime.evalDisplacement(2, x0, t);
     }
@@ -212,11 +223,35 @@ class LongitudinalWavePhysics {
   }
 
   horizontalVelocityAt(x0, t = this.simTime, waveFrontX = Infinity) {
+    if (appState.simMode === 'manual') {
+      return manualRuntime.evalVelocity(2, x0);
+    }
     if (appState.simMode === 'pulse') {
       return pulseRuntime.evalVelocity(2, x0, t);
     }
     if (x0 > waveFrontX) return 0;
-    return -this.A * this.omega * Math.cos(this.k * x0 - this.omega * t + this.phi0);
+    const env = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - x0, 0.4) : 1;
+    const refEnv = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - (2 * this.slinkyLength - x0), 0.5) : 1;
+    const vInc = -this.A * this.omega * Math.cos(this.k * x0 - this.omega * t + this.phi0);
+    if (appState.simMode === 'explore' && appState.endBoundary === 'fixed') {
+      const vRef = this.A * this.omega * Math.cos(this.k * (2 * this.slinkyLength - x0) - this.omega * t + this.phi0);
+      return env * REFLECT_SCALE.longitudinal.fixed * (vInc + refEnv * vRef);
+    }
+    if (appState.simMode === 'explore' && appState.endBoundary === 'free') {
+      const vRef = -this.A * this.omega * Math.cos(this.k * (2 * this.slinkyLength - x0) - this.omega * t + this.phi0);
+      return env * REFLECT_SCALE.longitudinal.free * (vInc + refEnv * vRef);
+    }
+    return env * vInc;
+  }
+
+  localDensityRatioAt(x0, t = this.simTime, waveFrontX = Infinity) {
+    const eps = 0.04;
+    const xLeft = Math.max(0, x0 - eps);
+    const xRight = Math.min(this.slinkyLength, x0 + eps);
+    const span0 = Math.max(0.01, xRight - xLeft);
+    const actLeft = xLeft + this.displacementAt(xLeft, t, waveFrontX);
+    const actRight = xRight + this.displacementAt(xRight, t, waveFrontX);
+    return Math.max(0.15, (actRight - actLeft) / span0);
   }
 
   computeCoilStates(waveFrontX = Infinity) {
@@ -227,7 +262,11 @@ class LongitudinalWavePhysics {
     for (let i = 0; i <= N; i++) {
       const x0 = i * dx0;
       const xi = this.displacementAt(x0, this.simTime, waveFrontX);
-      coils.push({ index: i, x0, xi, xActual: x0 + xi });
+      let xActual = x0 + xi;
+      if (appState.simMode === 'manual' && i > 0) {
+        xActual = Math.max(coils[i - 1].xActual + dx0 * 0.22, xActual);
+      }
+      coils.push({ index: i, x0, xi, xActual });
     }
 
     const gaps = [];
@@ -346,6 +385,8 @@ class PulseEngine {
 
   evalVelocity(levelId, x, t) {
     const list = this.pulses[levelId];
+    const L = levelId === 1 ? transversePhysics.ropeLength : longitudinalPhysics.slinkyLength;
+    const bnd = appState.endBoundary;
     let sum = 0;
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
@@ -357,6 +398,13 @@ class PulseEngine {
         // Turunan terhadap t dari 0.5*A*(1 + cos(pi*(x - (v*age - w))/w))
         sum += p.A * 0.5 * (Math.PI / p.halfWidth) * p.v * Math.sin((Math.PI * dist) / p.halfWidth);
       }
+      if (bnd === 'fixed' || bnd === 'free') {
+        const sign = bnd === 'fixed' ? -1 : 1;
+        const distRef = (2 * L - x) - xc;
+        if (Math.abs(distRef) <= p.halfWidth) {
+          sum += sign * p.A * 0.5 * (Math.PI / p.halfWidth) * p.v * Math.sin((Math.PI * distRef) / p.halfWidth);
+        }
+      }
     }
     return sum;
   }
@@ -367,6 +415,173 @@ class PulseEngine {
 }
 
 const pulseRuntime = new PulseEngine();
+
+/* ------------------------------------------------------------------------
+   2D. MESIN GELOMBANG MANUAL (RIWAYAT RAMBAT + PANTULAN TUNGGAL BERSIH)
+   Merekam gerakan tangan u₀(S) terhadap jarak rambat S(t) = ∫v dt sehingga:
+   - 1 hentakan mouse menghasilkan 1 gelombang mulus yang merambat ke kanan,
+   - Memantul 1 kali di ujung kanan (Terikat terbalik / Bebas searah),
+   - Lalu terserap habis di tangan karakter (berhenti tenang, tidak memantul bolak-balik tanpa henti!).
+   ------------------------------------------------------------------------ */
+class ManualWaveEngine {
+  constructor() {
+    this.L = 6.5;
+    this.ds = 0.02; // resolusi riwayat 2 cm
+    this.bufLen = 800; // menyimpan jejak 16 m terakhir (> 2L = 13 m)
+    this.states = {
+      1: this.createState(),
+      2: this.createState(),
+    };
+  }
+
+  createState() {
+    return {
+      hist: new Float64Array(this.bufLen), // hist[k % bufLen] menyimpan u₀ pada jarak S = k * ds
+      maxIdx: 0,
+      totalDist: 0,
+      handPos: 0,
+      handVel: 0,
+      targetHand: 0,
+      hasMoved: false,
+      dragging: false,
+      grabX: 120,
+      grabY: 240,
+      eqCoord: 240,
+      pxPerM: 28,
+    };
+  }
+
+  clear(levelId) {
+    if (levelId) {
+      this.states[levelId] = this.createState();
+    } else {
+      this.states[1] = this.createState();
+      this.states[2] = this.createState();
+    }
+  }
+
+  setTargetHand(levelId, valMeters) {
+    const st = this.states[levelId];
+    if (!st) return;
+    const maxH = levelId === 1 ? 1.75 : 0.18;
+    st.targetHand = Math.max(-maxH, Math.min(maxH, valMeters));
+    if (Math.abs(st.targetHand) > 0.015) st.hasMoved = true;
+  }
+
+  sampleHistory(st, sQuery) {
+    if (sQuery <= 0) return 0;
+    const fIdx = sQuery / this.ds;
+    if (fIdx >= st.maxIdx) return st.handPos;
+    if (st.maxIdx - fIdx >= this.bufLen - 2) return 0;
+    const i0 = Math.floor(fIdx);
+    const frac = fIdx - i0;
+    const v0 = st.hist[i0 % this.bufLen];
+    const v1 = st.hist[(i0 + 1) % this.bufLen];
+    return v0 * (1 - frac) + v1 * frac;
+  }
+
+  sampleHistorySlope(st, sQuery) {
+    if (sQuery <= this.ds || st.maxIdx * this.ds - sQuery >= (this.bufLen - 3) * this.ds) return 0;
+    const h = this.ds;
+    return (this.sampleHistory(st, sQuery + h) - this.sampleHistory(st, sQuery - h)) / (2 * h);
+  }
+
+  step(levelId, dt) {
+    const st = this.states[levelId];
+    if (!st) return;
+    const phys = levelId === 1 ? transversePhysics : longitudinalPhysics;
+    const d = Math.min(Math.max(0, dt), 0.05);
+    if (d <= 0) return;
+
+    const v = Math.max(0.8, phys.v);
+    const maxH = levelId === 1 ? 1.75 : 0.18;
+    const subSteps = 4;
+    const h = d / subSteps;
+
+    for (let s = 0; s < subSteps; s++) {
+      // Filter pegas teredam kritis agar gerakan mouse tajam menghasilkan gelombang halus & kembali ke 0 mulus saat dilepas
+      const tgt = st.dragging ? Math.max(-maxH, Math.min(maxH, st.targetHand)) : 0;
+      const accH = (tgt - st.handPos) * 1600 - st.handVel * 80;
+      st.handVel += accH * h;
+      st.handPos = Math.max(-maxH, Math.min(maxH, st.handPos + st.handVel * h));
+      if (!st.dragging && Math.abs(st.handPos) < 0.0008 && Math.abs(st.handVel) < 0.005) {
+        st.handPos = 0;
+        st.handVel = 0;
+      }
+
+      const prevDist = st.totalDist;
+      const nextDist = prevDist + v * h;
+      const startK = Math.floor(prevDist / this.ds) + 1;
+      const endK = Math.floor(nextDist / this.ds);
+      for (let k = startK; k <= endK; k++) {
+        st.hist[k % this.bufLen] = st.handPos;
+        st.maxIdx = k;
+      }
+      st.totalDist = nextDist;
+    }
+  }
+
+  evalDisplacement(levelId, x) {
+    const st = this.states[levelId];
+    if (!st) return 0;
+    const xc = Math.max(0, Math.min(this.L, x));
+    const S = st.totalDist;
+    const inc = xc === 0 ? st.handPos : this.sampleHistory(st, S - xc);
+
+    const bnd = appState.endBoundary;
+    if (bnd === 'fixed' || bnd === 'free') {
+      const sign = bnd === 'fixed' ? -1 : 1;
+      // Redam lembut pantulan saat mendekati tangan kiri (x -> 0) agar terserap tangan & tidak menggeser posisi tangan
+      const absorb = xc >= 0.55 ? 1 : smoothRamp(xc, 0.55);
+      const ref = sign * absorb * this.sampleHistory(st, S - (2 * this.L - xc));
+      return inc + ref;
+    }
+    return inc;
+  }
+
+  evalVelocity(levelId, x) {
+    const st = this.states[levelId];
+    if (!st) return 0;
+    const phys = levelId === 1 ? transversePhysics : longitudinalPhysics;
+    const v = phys.v;
+    const xc = Math.max(0, Math.min(this.L, x));
+    const S = st.totalDist;
+    const vInc = xc === 0 ? st.handVel : v * this.sampleHistorySlope(st, S - xc);
+
+    const bnd = appState.endBoundary;
+    if (bnd === 'fixed' || bnd === 'free') {
+      const sign = bnd === 'fixed' ? -1 : 1;
+      const absorb = xc >= 0.55 ? 1 : smoothRamp(xc, 0.55);
+      const vRef = sign * absorb * v * this.sampleHistorySlope(st, S - (2 * this.L - xc));
+      return vInc + vRef;
+    }
+    return vInc;
+  }
+
+  computeEnergy(levelId) {
+    const st = this.states[levelId];
+    if (!st) return 0;
+    const phys = levelId === 1 ? transversePhysics : longitudinalPhysics;
+    const refMass = levelId === 1 ? 0.2 : 4.0;
+    const rho = refMass / this.L;
+    const v2 = phys.v * phys.v;
+    const segs = 65;
+    const dx = this.L / segs;
+    let sum = 0;
+    let prevU = this.evalDisplacement(levelId, 0);
+    for (let i = 1; i <= segs; i++) {
+      const xm = i * dx;
+      const curU = this.evalDisplacement(levelId, xm);
+      const vi = this.evalVelocity(levelId, xm - dx * 0.5);
+      const dudx = (curU - prevU) / dx;
+      sum += 0.5 * rho * (vi * vi + v2 * dudx * dudx) * dx;
+      prevU = curU;
+    }
+    return sum;
+  }
+}
+
+const manualRuntime = new ManualWaveEngine();
 
 function getActivePhysics() {
   return appState.activeLevel === 1 ? transversePhysics : longitudinalPhysics;
