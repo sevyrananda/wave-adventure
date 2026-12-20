@@ -58,7 +58,7 @@ class TransverseWavePhysics {
     let env = 1;
     if (Number.isFinite(waveFrontX)) {
       const distBehind = waveFrontX - x;
-      const ramp = 0.35;
+      const ramp = Math.min(1.15, Math.max(0.68, this.lambda * 0.38));
       if (distBehind < ramp) {
         const u = Math.max(0, distBehind / ramp);
         env = u * u * (3 - 2 * u);
@@ -85,7 +85,8 @@ class TransverseWavePhysics {
       return pulseRuntime.evalVelocity(1, x, t);
     }
     if (x > waveFrontX) return 0;
-    const env = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - x, 0.35) : 1;
+    const frontRamp = Math.min(1.15, Math.max(0.68, this.lambda * 0.38));
+    const env = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - x, frontRamp) : 1;
     const refEnv = Number.isFinite(waveFrontX) ? smoothRamp(waveFrontX - (2 * this.ropeLength - x), 0.5) : 1;
     const vInc = -this.A * this.omega * Math.cos(this.k * x - this.omega * t + this.phi0);
     if (appState.simMode === 'explore' && appState.endBoundary === 'fixed') {
@@ -343,7 +344,9 @@ class PulseEngine {
       v: phys.v,
       halfWidth,
     });
-    if (levelId === 1) audio.playRopeWhoosh();
+    if (typeof audio?.playMediaAction === 'function' && typeof getCurrentMediaMeta === 'function') {
+      audio.playMediaAction(getCurrentMediaMeta().id);
+    } else if (levelId === 1) audio.playRopeWhoosh();
     else audio.playSpringPush();
   }
 
@@ -444,6 +447,9 @@ class ManualWaveEngine {
       targetHand: 0,
       hasMoved: false,
       dragging: false,
+      autoPulseT: 99,
+      autoPulseDur: 0.42,
+      autoPulseAmp: 1.0,
       grabX: 120,
       grabY: 240,
       eqCoord: 240,
@@ -458,6 +464,18 @@ class ManualWaveEngine {
       this.states[1] = this.createState();
       this.states[2] = this.createState();
     }
+  }
+
+  injectFlickPulse(levelId) {
+    const st = this.states[levelId];
+    if (!st) return;
+    const phys = levelId === 1 ? transversePhysics : longitudinalPhysics;
+    st.autoPulseT = 0;
+    st.autoPulseDur = 0.44;
+    st.autoPulseAmp = levelId === 1
+      ? Math.min(1.45, Math.max(0.85, phys.A))
+      : Math.min(0.16, Math.max(0.11, phys.A));
+    st.hasMoved = true;
   }
 
   setTargetHand(levelId, valMeters) {
@@ -500,7 +518,14 @@ class ManualWaveEngine {
 
     for (let s = 0; s < subSteps; s++) {
       // Filter pegas teredam kritis agar gerakan mouse tajam menghasilkan gelombang halus & kembali ke 0 mulus saat dilepas
-      const tgt = st.dragging ? Math.max(-maxH, Math.min(maxH, st.targetHand)) : 0;
+      let tgt = 0;
+      if (st.dragging) {
+        tgt = Math.max(-maxH, Math.min(maxH, st.targetHand));
+      } else if (st.autoPulseT < st.autoPulseDur) {
+        st.autoPulseT += h;
+        const u = Math.min(1, st.autoPulseT / st.autoPulseDur);
+        tgt = st.autoPulseAmp * Math.sin(Math.PI * u);
+      }
       const accH = (tgt - st.handPos) * 1600 - st.handVel * 80;
       st.handVel += accH * h;
       st.handPos = Math.max(-maxH, Math.min(maxH, st.handPos + st.handVel * h));

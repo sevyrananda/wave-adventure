@@ -45,7 +45,9 @@ function bindEvents() {
     if (!btn || btn.disabled) return;
 
     const action = btn.dataset.action;
-    audio.playUiClick();
+    if (action !== 'sound-preset' && action !== 'guitar-string' && action !== 'guitar-harmonic') {
+      audio.playUiClick();
+    }
 
     switch (action) {
       case 'go-title':
@@ -54,9 +56,20 @@ function bindEvents() {
       case 'go-levels':
         switchScene('levels');
         break;
+      case 'preview-media':
+        setLevelPreviewIndex(Number(btn.dataset.level) || 1, Number(btn.dataset.idx) || 0);
+        break;
       case 'select-level': {
         const levelId = Number(btn.dataset.level) || 1;
         startLevelIntro(levelId);
+        break;
+      }
+      case 'select-level-mission': {
+        const levelId = Number(btn.dataset.level) || 1;
+        appState.activeLevel = levelId;
+        appState.simMode = 'mission';
+        resetMissionToSetup(true);
+        switchScene('simulation');
         break;
       }
       case 'intro-prev':
@@ -102,14 +115,63 @@ function bindEvents() {
         }
         renderSimulationChrome();
         break;
+      case 'set-sim-main':
+        setSimMainTab(btn.dataset.main);
+        break;
+      case 'set-media':
+        setMediaType(btn.dataset.media);
+        break;
+      case 'water-depth':
+        setWaterDepth(btn.dataset.depth);
+        break;
+      case 'water-drop':
+        dropWaterStone();
+        break;
+      case 'guitar-string':
+        selectGuitarString(btn.dataset.string, true);
+        break;
+      case 'guitar-harmonic':
+        applyGuitarHarmonic(btn.dataset.harm);
+        break;
+      case 'sound-preset':
+        playSoundPreset(btn.dataset.preset);
+        break;
+      case 'us-measure':
+        triggerUltrasonicEcho();
+        break;
       case 'set-sim-mode':
         setSimMode(btn.dataset.mode);
         break;
+      case 'manual-quick-action': {
+        const mediaId = getCurrentMediaMeta().id;
+        if (mediaId === 'water') {
+          dropWaterStone();
+        } else if (mediaId === 'guitar') {
+          pluckGuitarCenter(1.0);
+        } else if (mediaId === 'ultrasonic') {
+          triggerUltrasonicEcho();
+        } else {
+          const phys = getActivePhysics();
+          phys.playing = true;
+          manualRuntime.injectFlickPulse(appState.activeLevel);
+          audio.playMediaAction(mediaId);
+        }
+        break;
+      }
       case 'send-pulse': {
-        const phys = getActivePhysics();
-        phys.playing = true;
-        pulseRuntime.launch(appState.activeLevel);
-        updateLivePhysicsUI();
+        const mediaId = getCurrentMediaMeta().id;
+        if (mediaId === 'water') {
+          dropWaterStone();
+        } else if (mediaId === 'guitar') {
+          pluckGuitarCenter(1.0);
+        } else if (mediaId === 'ultrasonic') {
+          triggerUltrasonicEcho();
+        } else {
+          const phys = getActivePhysics();
+          phys.playing = true;
+          pulseRuntime.launch(appState.activeLevel);
+          updateLivePhysicsUI();
+        }
         break;
       }
       case 'set-edu-tab': {
@@ -130,6 +192,14 @@ function bindEvents() {
         const bnd = btn.dataset.boundary;
         if (bnd === 'fixed' || bnd === 'free') {
           appState.endBoundary = bnd;
+          if (typeof recordPhysicsEffect === 'function') {
+            recordPhysicsEffect(
+              ['bnd'],
+              bnd === 'fixed'
+                ? 'Ujung Terikat → gelombang memantul terbalik (beda fase 180°) & membentuk simpul!'
+                : 'Ujung Bebas → gelombang memantul searah (0°) & ujung bebas bergerak maksimal (perut)!'
+            );
+          }
           syncExploreExtraPills();
           updateLivePhysicsUI();
         }
@@ -175,8 +245,13 @@ function bindEvents() {
         const phys = getActivePhysics();
         phys.playing = !phys.playing;
         if (phys.playing) {
-          if (appState.activeLevel === 1) audio.playRopeWhoosh();
-          else audio.playSpringPush();
+          const mId = getCurrentMediaMeta().id;
+          if (mId === 'guitar') {
+            mediaLab.guitar.stasionerAudioTimer = 0;
+            audio.playGuitarPluck(getGuitarAudioInfo(mediaLab.guitar.activeString).hz);
+          } else {
+            audio.playMediaAction(mId);
+          }
         }
         updateLivePhysicsUI();
         break;
@@ -184,6 +259,13 @@ function bindEvents() {
       case 'sim-reset': {
         const phys = getActivePhysics();
         phys.reset();
+        mediaLab.water.stones = [];
+        mediaLab.water.ripples = [];
+        mediaLab.guitar.stringEnv = [0, 0, 0];
+        mediaLab.ultrasonic.pulses = [];
+        mediaLab.ultrasonic.echoActive = false;
+        mediaLab.ultrasonic.echoHit = false;
+        mediaLab.ultrasonic.measuredDist = null;
         if (appState.simMode === 'manual') {
           manualRuntime.clear(appState.activeLevel);
           phys.playing = true;
@@ -194,6 +276,7 @@ function bindEvents() {
         }
         configureSlidersForLevel();
         updateLivePhysicsUI();
+        renderMediaLabStrip();
         break;
       }
       case 'toggle-label-menu': {
@@ -247,18 +330,49 @@ function bindEvents() {
     const phys = getActivePhysics();
     phys.A = parseFloat(e.target.value);
     if (appState.activeLevel === 2) longitudinalPhysics.enforceSafeAmplitude();
+    const mId = getCurrentMediaMeta().id;
+    if (typeof recordPhysicsEffect === 'function') {
+      if (mId === 'sound') {
+        const sInfo = getSoundAudioInfo();
+        recordPhysicsEffect(['A'], `Amplitudo (${tex('A', 'A')}) diubah → kekerasan bunyi menjadi ${sInfo.db} dB (${tex('A', 'A')} makin besar = bunyi makin nyaring)!`);
+      } else if (mId === 'water') {
+        recordPhysicsEffect(['A'], `Amplitudo (${tex('A', 'A')}) diubah → tinggi riak & energi (${tex('E \\propto A^2', 'E ∝ A²')}) berubah, cepat rambat ${tex('v = \\sqrt{g\\,h}', 'v = √gh')} tetap!`);
+      } else {
+        recordPhysicsEffect(['A', 'E'], `Amplitudo (${tex('A', 'A')}) diubah → simpangan & energi (${tex('E = \\frac{1}{2}m\\omega^2 A^2', 'E = ½mω²A²')}) berubah, ${tex('\\lambda', 'λ')} dan ${tex('v', 'v')} tetap!`);
+      }
+    }
     updateLivePhysicsUI();
+    if (mId === 'sound') renderMediaLabStrip();
   });
   document.getElementById('slider-freq')?.addEventListener('input', (e) => {
     const phys = getActivePhysics();
     phys.f = parseFloat(e.target.value);
     if (appState.activeLevel === 2) longitudinalPhysics.enforceSafeAmplitude();
+    const mId = getCurrentMediaMeta().id;
+    if (typeof recordPhysicsEffect === 'function') {
+      if (mId === 'sound') {
+        const sInfo = getSoundAudioInfo();
+        recordPhysicsEffect(['f', 'lambda'], `Frekuensi (${tex('f', 'f')}) diubah → tinggi nada menjadi ${sInfo.freqHz} Hz (${sInfo.pitchLbl}) & jarak rapatan ${tex('\\lambda = \\frac{v}{f}', 'λ = v/f')} berubah!`);
+      } else {
+        recordPhysicsEffect(['f', 'lambda', 'E'], `Frekuensi (${tex('f', 'f')}) diubah → ${tex(`\\lambda = \\frac{v}{f} = ${fmtId(phys.lambda, 2)}\\;\\text{m}`, `λ = ${fmtId(phys.lambda, 2)} m`)} berbanding terbalik & ${tex('E \\propto f^2', 'E ∝ f²')}!`);
+      }
+    }
     updateLivePhysicsUI();
+    if (mId === 'sound') renderMediaLabStrip();
   });
   document.getElementById('slider-speed')?.addEventListener('input', (e) => {
     const phys = getActivePhysics();
     phys.v = parseFloat(e.target.value);
     if (appState.activeLevel === 2) longitudinalPhysics.enforceSafeAmplitude();
+    const mId = getCurrentMediaMeta().id;
+    if (typeof recordPhysicsEffect === 'function') {
+      if (mId === 'ultrasonic') {
+        const dtEst = (2 * mediaLab.ultrasonic.targetDist) / Math.max(0.5, phys.v);
+        recordPhysicsEffect(['v', 'dt'], `Cepat rambat (${tex('v', 'v')}) diubah → waktu gema balik ${tex(`\\Delta t = \\frac{2d}{v} = ${fmtId(dtEst, 2)}\\;\\text{s}`, `Δt = ${fmtId(dtEst, 2)} s`)}!`);
+      } else {
+        recordPhysicsEffect(['v', 'lambda'], `Cepat rambat (${tex('v', 'v')}) diubah → laju rambat berubah & ${tex(`\\lambda = \\frac{v}{f} = ${fmtId(phys.lambda, 2)}\\;\\text{m}`, `λ = ${fmtId(phys.lambda, 2)} m`)}!`);
+      }
+    }
     updateLivePhysicsUI();
   });
   // Interaksi drag tangan karakter langsung di kanvas pada Mode Manual
@@ -288,9 +402,69 @@ function bindEvents() {
     };
 
     simCanvasEl.addEventListener('pointerdown', (ev) => {
-      if (appState.simMode !== 'manual') return;
       const pos = getCanvasPos(ev);
-      if (isNearHand(pos)) {
+      const mediaId = getCurrentMediaMeta().id;
+
+      // 1. Geser target reflektor pada simulasi Ultrasonik (USG/Sonar)
+      if (appState.simMode !== 'mission' && mediaId === 'ultrasonic') {
+        const us = mediaLab.ultrasonic;
+        if (Math.abs(pos.x - us.targetCanvasX) <= 30 && Math.abs(pos.y - us.eqY) <= 105) {
+          us.draggingTarget = true;
+          us.pulses = [];
+          us.echoActive = false;
+          us.echoHit = false;
+          us.measuredDist = null;
+          simCanvasEl.setPointerCapture?.(ev.pointerId);
+          simCanvasEl.style.cursor = 'ew-resize';
+          ev.preventDefault();
+          return;
+        }
+      }
+
+      // 2. Tarik & petik salah satu dari 3 senar gitar (Bas / Sedang / Tipis) di bagian tengah!
+      if (appState.simMode !== 'mission' && mediaId === 'guitar') {
+        const g = mediaLab.guitar;
+        if (pos.x >= g.startX + 16 && pos.x <= g.endX - 16 && Math.abs(pos.y - g.eqY) <= 78) {
+          // Pilih senar terdekat secara vertikal dari 3 senar (dy = -32, 0, +32)
+          let bestIdx = 1;
+          let bestDist = Infinity;
+          GUITAR_STRINGS.forEach((st, idx) => {
+            const dY = Math.abs(pos.y - (g.eqY + st.dy));
+            if (dY < bestDist) {
+              bestDist = dY;
+              bestIdx = idx;
+            }
+          });
+          selectGuitarString(bestIdx, false);
+          g.draggingPluck = true;
+          const span = Math.max(10, g.endX - g.startX);
+          const baseY = g.eqY + GUITAR_STRINGS[bestIdx].dy;
+          g.pluckX = Math.max(0.6, Math.min(transversePhysics.ropeLength - 0.6, ((pos.x - g.startX) / span) * transversePhysics.ropeLength));
+          g.pluckY = Math.max(-1.2, Math.min(1.2, (baseY - pos.y) / g.pxPerMeter));
+          simCanvasEl.setPointerCapture?.(ev.pointerId);
+          simCanvasEl.style.cursor = 'grabbing';
+          ev.preventDefault();
+          return;
+        }
+      }
+
+      // 3. Klik keran atau permukaan air kolam untuk meneteskan air & membuat riak!
+      if (appState.simMode !== 'mission' && mediaId === 'water') {
+        const wLab = mediaLab.water;
+        if (pos.x <= wLab.startX + (wLab.endX - wLab.startX) * 0.25 && pos.y >= wLab.eqY - 126 && pos.y <= wLab.eqY - 40) {
+          dropWaterStone(null);
+          ev.preventDefault();
+          return;
+        }
+        if (pos.x >= wLab.startX + 8 && pos.x <= wLab.endX - 8 && pos.y >= 92) {
+          dropWaterStone(pos.x);
+          ev.preventDefault();
+          return;
+        }
+      }
+
+      // 4. Drag sumber getar (hanya tangan tali/pegas pada Mode Manual — speaker bunyi diam!)
+      if (appState.simMode === 'manual' && (mediaId === 'rope' || mediaId === 'slinky') && isNearHand(pos)) {
         const lvl = appState.activeLevel;
         const st = manualRuntime.states[lvl];
         st.dragging = true;
@@ -298,31 +472,80 @@ function bindEvents() {
         simCanvasEl.setPointerCapture?.(ev.pointerId);
         applyHandDrag(pos);
         simCanvasEl.style.cursor = 'grabbing';
-        if (lvl === 1) audio.playRopeWhoosh();
-        else audio.playSpringPush();
+        audio.playMediaAction(mediaId);
         ev.preventDefault();
+        return;
       }
     });
     simCanvasEl.addEventListener('pointermove', (ev) => {
-      if (appState.simMode !== 'manual') {
-        if (simCanvasEl.style.cursor) simCanvasEl.style.cursor = '';
+      const pos = getCanvasPos(ev);
+      const mediaId = getCurrentMediaMeta().id;
+
+      if (mediaLab.ultrasonic.draggingTarget) {
+        const us = mediaLab.ultrasonic;
+        const span = Math.max(10, us.endX - us.startX);
+        const rawM = ((pos.x - us.startX) / span) * longitudinalPhysics.slinkyLength;
+        us.targetDist = Math.max(1.8, Math.min(6.0, Math.round(rawM * 20) / 20));
+        const dtEst = (2 * us.targetDist) / Math.max(0.5, longitudinalPhysics.v);
+        if (typeof recordPhysicsEffect === 'function') {
+          recordPhysicsEffect(['d', 'dt'], `Karang digeser ke ${tex(`d = ${fmtId(us.targetDist, 2)}\\;\\text{m}`, `d = ${fmtId(us.targetDist, 2)} m`)} → waktu gema balik ${tex(`\\Delta t = \\frac{2d}{v} = ${fmtId(dtEst, 2)}\\;\\text{s}`, `Δt = ${fmtId(dtEst, 2)} s`)}!`);
+        }
+        renderMediaLabStrip();
+        updateLivePhysicsUI();
+        simCanvasEl.style.cursor = 'ew-resize';
         return;
       }
-      const pos = getCanvasPos(ev);
+
+      if (mediaLab.guitar.draggingPluck) {
+        const g = mediaLab.guitar;
+        const span = Math.max(10, g.endX - g.startX);
+        const baseY = g.eqY + (GUITAR_STRINGS[g.activeString]?.dy || 0);
+        g.pluckX = Math.max(0.6, Math.min(transversePhysics.ropeLength - 0.6, ((pos.x - g.startX) / span) * transversePhysics.ropeLength));
+        g.pluckY = Math.max(-1.2, Math.min(1.2, (baseY - pos.y) / g.pxPerMeter));
+        simCanvasEl.style.cursor = 'grabbing';
+        return;
+      }
+
       const st = manualRuntime.states[appState.activeLevel];
-      if (st?.dragging) {
+      if (appState.simMode === 'manual' && st?.dragging) {
         applyHandDrag(pos);
         simCanvasEl.style.cursor = 'grabbing';
+        return;
+      }
+
+      if (appState.simMode !== 'mission' && mediaId === 'ultrasonic' &&
+        Math.abs(pos.x - mediaLab.ultrasonic.targetCanvasX) <= 30 &&
+        Math.abs(pos.y - mediaLab.ultrasonic.eqY) <= 105) {
+        simCanvasEl.style.cursor = 'ew-resize';
+      } else if (appState.simMode !== 'mission' && mediaId === 'guitar' &&
+        pos.x >= mediaLab.guitar.startX + 16 && pos.x <= mediaLab.guitar.endX - 16 &&
+        Math.abs(pos.y - mediaLab.guitar.eqY) <= 68) {
+        simCanvasEl.style.cursor = 'grab';
+      } else if (appState.simMode !== 'mission' && mediaId === 'water' &&
+        pos.x >= mediaLab.water.startX + 8 && pos.x <= mediaLab.water.endX - 8 && pos.y >= 92) {
+        simCanvasEl.style.cursor = 'pointer';
+      } else if (appState.simMode === 'manual' && (mediaId === 'rope' || mediaId === 'slinky' || mediaId === 'sound') && isNearHand(pos)) {
+        simCanvasEl.style.cursor = 'grab';
       } else {
-        simCanvasEl.style.cursor = isNearHand(pos) ? 'grab' : '';
+        if (simCanvasEl.style.cursor) simCanvasEl.style.cursor = '';
       }
     });
     const endHandDrag = () => {
+      if (mediaLab.ultrasonic.draggingTarget) {
+        mediaLab.ultrasonic.draggingTarget = false;
+        simCanvasEl.style.cursor = '';
+      }
+      if (mediaLab.guitar.draggingPluck) {
+        const ampScale = Math.max(0.55, Math.min(1.25, Math.abs(mediaLab.guitar.pluckY) / Math.max(0.5, transversePhysics.A)));
+        mediaLab.guitar.draggingPluck = false;
+        mediaLab.guitar.pluckY = 0;
+        pluckGuitarCenter(ampScale, mediaLab.guitar.activeString);
+        simCanvasEl.style.cursor = '';
+      }
       const lvl = appState.activeLevel;
       const st = manualRuntime.states[lvl];
       if (st?.dragging) {
         st.dragging = false;
-        // Begitu mouse dilepas, tangan otomatis kembali mulus ke titik setimbang (0 m) sehingga 1 hentakan = 1 gelombang!
         manualRuntime.setTargetHand(lvl, 0);
         simCanvasEl.style.cursor = '';
       }

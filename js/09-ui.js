@@ -9,6 +9,8 @@ const appState = {
   currentScene: 'title',
   activeLevel: 1,
   simMode: 'manual', // 'manual' | 'explore' | 'pulse' | 'mission'
+  lastSimSubMode: 'manual',
+  mediaType: { 1: 'rope', 2: 'slinky' }, // Level 1: rope|water|guitar, Level 2: slinky|sound|ultrasonic
   animSpeed: 1, // 0.25 | 0.5 | 1 | 1.5
   endBoundary: 'fixed', // 'fixed' | 'free'
   introStep: 0,
@@ -31,6 +33,18 @@ const appState = {
     x: 3.25,
   },
 };
+
+const liveFormulaEffect = {
+  vars: [],
+  message: '',
+  expiresAt: 0,
+};
+
+function recordPhysicsEffect(vars, message) {
+  liveFormulaEffect.vars = Array.isArray(vars) ? vars : [vars];
+  liveFormulaEffect.message = message || '';
+  liveFormulaEffect.expiresAt = performance.now() + 4500;
+}
 
 const probeRuntime = {
   startX: 0,
@@ -79,6 +93,9 @@ function switchScene(sceneName) {
   });
   appState.currentScene = sceneName;
 
+  if (sceneName !== 'simulation') {
+    if (typeof audio?.setSpeakerTone === 'function') audio.setSpeakerTone(false);
+  }
   if (sceneName === 'title') {
     updateHomeContinueUI();
   } else if (sceneName === 'levels') {
@@ -102,6 +119,7 @@ function switchScene(sceneName) {
 function setSimMode(mode) {
   if (mode !== 'manual' && mode !== 'explore' && mode !== 'pulse' && mode !== 'mission') return;
   appState.simMode = mode;
+  if (mode !== 'mission') appState.lastSimSubMode = mode;
   missionRuntime.hintVisible = false;
 
   if (mode === 'mission') {
@@ -120,6 +138,48 @@ function setSimMode(mode) {
   } else {
     const phys = getActivePhysics();
     phys.simTime = 0;
+    phys.playing = false;
+  }
+  renderSimulationChrome();
+}
+
+function setSimMainTab(mainTab) {
+  if (mainTab === 'mission') {
+    setSimMode('mission');
+  } else {
+    setSimMode(appState.lastSimSubMode || 'manual');
+  }
+}
+
+function setMediaType(mediaId) {
+  const list = MEDIA_CONFIG[appState.activeLevel] || MEDIA_CONFIG[1];
+  if (!list.some((m) => m.id === mediaId)) return;
+  appState.mediaType[appState.activeLevel] = mediaId;
+  if (typeof mediaLab !== 'undefined') {
+    mediaLab.guitar.harmonic = 1;
+    mediaLab.ultrasonic.echoActive = false;
+    mediaLab.ultrasonic.echoHit = false;
+  }
+  audio.setSpeakerTone?.(false);
+  const phys = getActivePhysics();
+  phys.simTime = 0;
+
+  // Mode awal alami tiap media agar pengguna langsung paham tanpa bingung
+  if (mediaId === 'sound') {
+    appState.simMode = 'explore';
+    phys.playing = true;
+  } else if (mediaId === 'ultrasonic') {
+    appState.simMode = 'pulse';
+    pulseRuntime.clear(appState.activeLevel);
+    phys.playing = false;
+  } else if (appState.simMode === 'pulse') {
+    appState.simMode = 'manual';
+    manualRuntime.clear(appState.activeLevel);
+    phys.playing = true;
+  } else if (appState.simMode === 'manual') {
+    manualRuntime.clear(appState.activeLevel);
+    phys.playing = true;
+  } else {
     phys.playing = false;
   }
   renderSimulationChrome();
@@ -284,8 +344,13 @@ function configureSlidersForLevel() {
     sSpeed.step = '0.1';
   }
 
+  const media = typeof getCurrentMediaMeta === 'function' ? getCurrentMediaMeta() : { id: 'rope' };
+  const isDefaultHand = media.id === 'rope' || media.id === 'slinky';
   const canEdit = (param) => {
-    if (isManual) return param === 'v';
+    if (isManual) {
+      if (isDefaultHand) return param === 'v';
+      return param === 'A' || param === 'v';
+    }
     if (!isMission) return true;
     if (isRunningMission) return false;
     return m.editable.includes(param);
@@ -340,11 +405,23 @@ function updateLivePhysicsUI() {
 
   const rLbl1 = document.getElementById('readout-lbl-1');
   const rLbl2 = document.getElementById('readout-lbl-2');
+  const media = typeof getCurrentMediaMeta === 'function' ? getCurrentMediaMeta() : { id: isL1 ? 'rope' : 'slinky' };
+  const manualSourceText = {
+    rope: 'Tangan ✋',
+    water: 'Keran Air 🚰',
+    guitar: 'Petik Tengah 🎸',
+    slinky: 'Tangan ✋',
+    sound: 'Speaker 🔊',
+    ultrasonic: 'Sonar 📡',
+  }[media.id] || 'Manual ✋';
+
   if (isManual) {
     if (rLbl1) rLbl1.textContent = 'Sumber Getar';
-    if (rLbl2) rLbl2.textContent = 'Panjang Media (L)';
-    document.getElementById('readout-lambda').textContent = 'Tangan ✋';
-    document.getElementById('readout-period').textContent = `${fmtId(isL1 ? transversePhysics.ropeLength : longitudinalPhysics.slinkyLength, 1)} m`;
+    if (rLbl2) rLbl2.textContent = media.id === 'ultrasonic' ? 'Jarak Target (d)' : 'Panjang Media (L)';
+    document.getElementById('readout-lambda').textContent = manualSourceText;
+    document.getElementById('readout-period').textContent = media.id === 'ultrasonic' && typeof mediaLab !== 'undefined'
+      ? `${fmtId(mediaLab.ultrasonic.targetDist, 2)} m`
+      : `${fmtId(isL1 ? transversePhysics.ropeLength : longitudinalPhysics.slinkyLength, 1)} m`;
   } else {
     if (rLbl1) rLbl1.textContent = 'Panjang Gelombang (λ)';
     if (rLbl2) rLbl2.textContent = 'Periode (T)';
@@ -391,33 +468,43 @@ function updateLivePhysicsUI() {
       const m = getCurrentMission();
       hintEl.innerHTML = `<strong>Tujuan:</strong> ${m.objective}`;
       renderAutoKaTeX(hintEl);
-    } else if (appState.simMode === 'manual') {
-      if (appState.endBoundary === 'fixed') {
-        hintEl.innerHTML = `<strong>✋ Manual + Ujung Terikat:</strong> Goyangkan tangan karakter! Gelombang buatanmu merambat dengan cepat rambat <strong>v</strong> lalu <strong>memantul terbalik (180°)</strong> di ujung terikat.`;
-      } else {
-        hintEl.innerHTML = `<strong>✋ Manual + Ujung Bebas:</strong> Goyangkan tangan karakter! Gelombang buatanmu merambat ke kanan lalu <strong>memantul searah (0°)</strong> di cincin bebas.`;
-      }
-    } else if (appState.simMode === 'pulse') {
-      if (appState.endBoundary === 'fixed') {
-        hintEl.innerHTML = `<strong>🔒 Insight Pulsa Terikat:</strong> Saat pulsa menyentuh ujung diam, pulsa <strong>memantul terbalik</strong> (beda fase 180°)!`;
-      } else if (appState.endBoundary === 'free') {
-        hintEl.innerHTML = `<strong>🔓 Insight Pulsa Bebas:</strong> Saat pulsa menyentuh cincin bebas, pulsa <strong>memantul searah</strong> (tanpa terbalik)!`;
-      } else {
-        hintEl.innerHTML = isL1
-          ? `<strong>⚡ Insight Pulsa:</strong> 1 hentakan membawa energi ke kanan; partikel hanya naik lalu kembali diam.`
-          : `<strong>⚡ Insight Pulsa:</strong> 1 dorongan mengirim 1 rapatan tunggal; tiap lilitan bergeser sekali lalu kembali.`;
-      }
     } else {
-      // Insight fisika kontekstual sesuai pilihan Ujung Kanan (Merambat / Terikat / Bebas)
-      if (appState.endBoundary === 'fixed') {
-        hintEl.innerHTML = `<strong>🔒 Ujung Terikat (Simpul):</strong> Ujung diam menahan media → gelombang memantul <strong>terbalik (180°)</strong> dan membentuk pola <em>gelombang stasioner</em>!${reflectionNote(isL1, 'fixed')}`;
-      } else if (appState.endBoundary === 'free') {
-        hintEl.innerHTML = `<strong>🔓 Ujung Bebas (Perut):</strong> Cincin bergerak leluasa → gelombang memantul <strong>searah (0°)</strong> sehingga simpangan ujung maksimal!${reflectionNote(isL1, 'free')}`;
+      const isHot = performance.now() < liveFormulaEffect.expiresAt;
+      const hv = (key) => (isHot && liveFormulaEffect.vars.includes(key) ? 'lf-var lf-var--hot' : 'lf-var');
+      let eqHtml = '';
+      let defaultMsg = '';
+
+      if (media.id === 'water') {
+        const dp = WATER_DEPTH_PRESETS[mediaLab.water.depth] || WATER_DEPTH_PRESETS.medium;
+        eqHtml = `<span class="lf-tag">${tex('v = \\sqrt{g\\,h},\\; \\lambda = \\frac{v}{f}', 'v = √(gh), λ = v/f')}</span> <span class="${hv('v')}">${tex(`v = ${fmtId(phys.v, 1)}\\;\\text{m/s}`, `v = ${fmtId(phys.v, 1)} m/s`)}</span> <span class="${hv('h')}">${tex(`h = ${fmtId(dp.h, 2)}\\;\\text{m}`, `h = ${fmtId(dp.h, 2)} m`)}</span>`;
+        defaultMsg = '🔬 Coba Amati: Frekuensi (f) mengatur rapatnya riak (λ = v/f); Kedalaman (h) mengatur cepat rambat air (v = √gh)!';
+      } else if (media.id === 'guitar') {
+        const gInfo = getGuitarAudioInfo(mediaLab.guitar.activeString);
+        const harm = mediaLab.guitar.harmonic || 1;
+        eqHtml = `<span class="lf-tag">${tex('v = \\sqrt{\\frac{F}{\\mu}},\\; f_n = \\frac{n\\,v}{2L}', 'fₙ = nv/2L')}</span> <span class="${hv('mu')}">${gInfo.name}</span> <span class="${hv('n')}">${tex(`n = ${harm}`, `n = ${harm}`)}</span> <span class="${hv('f')}">${tex(`f = ${gInfo.hz}\\;\\text{Hz}`, `f = ${gInfo.hz} Hz`)}</span>`;
+        defaultMsg = '🔬 Coba Amati: Petik senar Bas (Tebal) lalu Tipis — lihat mengapa senar tipis bergetar lebih cepat & bernada tinggi!';
+      } else if (media.id === 'sound') {
+        const sInfo = getSoundAudioInfo();
+        eqHtml = `<span class="lf-tag">${tex('v = f\\,\\lambda', 'v = f·λ')}</span> <span class="${hv('f')}">${tex(`f \\to ${sInfo.freqHz}\\;\\text{Hz}`, `f → ${sInfo.freqHz} Hz`)}</span> <span class="${hv('A')}">${tex(`A \\to ${sInfo.db}\\;\\text{dB}`, `A → ${sInfo.db} dB`)}</span> <span class="${hv('lambda')}">${tex(`\\lambda = ${fmtId(phys.lambda, 2)}\\;\\text{m}`, `λ = ${fmtId(phys.lambda, 2)} m`)}</span>`;
+        defaultMsg = '🔬 Coba Amati: Klik Bass lalu Tinggi (atau geser A & f) lalu tekan 🎵 Dengar — bedakan pengaruh f (nada) vs A (kekerasan dB)!';
+      } else if (media.id === 'ultrasonic') {
+        const us = mediaLab.ultrasonic;
+        const dtVal = (2 * us.targetDist) / Math.max(0.5, phys.v);
+        eqHtml = `<span class="lf-tag">${tex('d = \\frac{v \\cdot \\Delta t}{2}', 'd = v·Δt/2')}</span> <span class="${hv('d')}">${tex(`d = ${fmtId(us.targetDist, 2)}\\;\\text{m}`, `d = ${fmtId(us.targetDist, 2)} m`)}</span> <span class="${hv('v')}">${tex(`v = ${fmtId(phys.v, 1)}`, `v = ${fmtId(phys.v, 1)}`)}</span> <span class="${hv('dt')}">${tex(`\\Delta t = ${fmtId(dtVal, 2)}\\;\\text{s}`, `Δt = ${fmtId(dtVal, 2)} s`)}</span>`;
+        defaultMsg = '🔬 Coba Amati: Geser karang menjauh lalu tekan 📡 Pancarkan Sonar — buktikan waktu gema Δt makin lama saat jarak d membesar!';
+      } else if (appState.simMode === 'manual') {
+        const bndTxt = appState.endBoundary === 'fixed' ? 'Terikat (180°)' : 'Bebas (0°)';
+        eqHtml = `<span class="lf-tag">${tex('v = \\frac{s}{t}', 'v = s/t')}</span> <span class="${hv('v')}">${tex(`v = ${fmtId(phys.v, 1)}\\;\\text{m/s}`, `v = ${fmtId(phys.v, 1)} m/s`)}</span> <span class="${hv('bnd')}">${bndTxt}</span>`;
+        defaultMsg = '🔬 Coba Amati: Klik ⚡ Kirim 1 Pulsa lalu bandingkan pantulan di Ujung Terikat (terbalik 180°) vs Ujung Bebas (searah 0°)!';
       } else {
-        hintEl.innerHTML = isL1
-          ? `<strong>♾️ Gelombang Berjalan:</strong> Energi merambat terus ke kanan tanpa pantulan. Naikkan <strong>A</strong> atau <strong>f</strong> untuk melihat lonjakan energi!`
-          : `<strong>♾️ Gelombang Berjalan:</strong> Rapatan &amp; renggangan merambat sejajar dorongan. Naikkan <strong>f</strong> agar jarak antar rapatan (λ) makin rapat!`;
+        eqHtml = `<span class="lf-tag">${tex('v = f\\,\\lambda', 'v = f·λ')}</span> <span class="${hv('v')}">${tex(`v = ${fmtId(phys.v, 1)}`, `v = ${fmtId(phys.v, 1)}`)}</span> <span class="${hv('f')}">${tex(`f = ${fmtId(phys.f, freqDec)}`, `f = ${fmtId(phys.f, freqDec)}`)}</span> <span class="${hv('lambda')}">${tex(`\\lambda = ${fmtId(phys.lambda, 2)}`, `λ = ${fmtId(phys.lambda, 2)}`)}</span> <span class="${hv('E')}">${tex(`E = ${fmtId(energyJ, 1)}\\;\\text{J}`, `E = ${fmtId(energyJ, 1)} J`)}</span>`;
+        defaultMsg = '🔬 Coba Amati: Naikkan Frekuensi f saat v tetap — buktikan panjang gelombang λ makin rapat & energi E melonjak!';
       }
+
+      const effectMsg = isHot && liveFormulaEffect.message ? `💡 ${liveFormulaEffect.message}` : defaultMsg;
+      const effectCls = isHot && liveFormulaEffect.message ? 'lf-effect-line lf-effect-line--hot' : 'lf-effect-line';
+      hintEl.innerHTML = `<div class="lf-eq-row">${eqHtml}</div><div class="${effectCls}">${effectMsg}</div>`;
+      renderAutoKaTeX(hintEl);
     }
   }
 
@@ -547,7 +634,8 @@ function syncExploreExtraPills() {
   });
   const bndLabel = document.getElementById('boundary-label');
   if (bndLabel) {
-    bndLabel.textContent = appState.activeLevel === 1 ? '🪢 Ujung:' : '🌀 Ujung:';
+    const media = getCurrentMediaMeta();
+    bndLabel.textContent = `${media.icon} Ujung:`;
   }
 }
 
@@ -578,6 +666,7 @@ function renderSimulationChrome() {
   document.getElementById('lbl-chk-crest').textContent = isL1 ? 'Puncak/Lembah' : 'Rapatan/Renggangan';
 
   renderMissionPanelUI();
+  renderMediaLabStrip();
   syncExploreExtraPills();
   configureSlidersForLevel();
   updateLivePhysicsUI();
@@ -620,12 +709,10 @@ const modalIds = ['modal-howto', 'modal-about', 'modal-sound', 'modal-formula', 
 const TOUR_STEPS = [
   {
     targetId: 'sim-mode-tabs',
-    title: '1. Empat Mode: Manual, Osilasi, Pulsa & Misi',
+    title: '1. Pilih 3 Contoh Penerapan Nyata',
     html: `<ul class="tour-list">
-      <li><strong>Manual:</strong> Pegang &amp; goyangkan tangan karakter langsung pakai mouse!</li>
-      <li><strong>Osilasi:</strong> Gelombang harmonik otomatis terus-menerus sesuai A, f, dan v.</li>
-      <li><strong>Pulsa:</strong> Kirim 1 paket getaran tunggal untuk mengamati pantulan dengan jernih.</li>
-      <li><strong>Mode Misi:</strong> Selesaikan 3 tantangan fisika berhadiah bintang.</li>
+      <li>Di bar atas ini kamu bisa langsung berganti antara <strong>3 contoh nyata</strong> gelombang (Tali / Air Kolam / Senar Gitar atau Pegas / Bunyi / Sonar).</li>
+      <li>Untuk tantangan berbintang, pilih tombol <strong>⭐ Mode Misi</strong> di halaman Pilih Topik!</li>
     </ul>`,
   },
   {

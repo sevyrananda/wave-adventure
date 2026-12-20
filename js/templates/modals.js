@@ -16,32 +16,32 @@
             <div class="howto-card">
               <div class="howto-card-ico"><span class="step-num">1</span></div>
               <div class="howto-card-body">
-                <strong>Pilih Jenis Gelombang</strong>
-                <p><span class="howto-key">Topik 1: Tali</span> atau <span class="howto-key">Topik 2: Pegas</span> → ikuti pengenalan singkat sebelum masuk simulasi.</p>
+                <strong>Pilih Topik &amp; Mode Utama</strong>
+                <p>Pilih <span class="howto-key">Gelombang Transversal</span> atau <span class="howto-key">Longitudinal</span>, lalu klik <span class="howto-key">🧪 Simulasi (3 Contoh)</span> atau langsung ke <span class="howto-key">⭐ Mode Misi</span>.</p>
               </div>
             </div>
 
             <div class="howto-card">
               <div class="howto-card-ico"><span class="step-num">2</span></div>
               <div class="howto-card-body">
-                <strong>Manual, Osilasi, Pulsa &amp; Probe</strong>
-                <p>Goyangkan tangan langsung di <span class="howto-key">Manual</span>, atur <span class="howto-key">A</span> <span class="howto-key">f</span> <span class="howto-key">v</span> di <span class="howto-key">Osilasi</span>, kirim 1 <span class="howto-key">Pulsa</span>, atau bidik gelombang pakai <span class="howto-key">Probe ⊕</span>.</p>
+                <strong>Eksperimen 3 Contoh Nyata &amp; Probe ⊕</strong>
+                <p>Ganti tab penerapan di bar atas (<span class="howto-key">Tali / Air Kolam / Gitar</span> atau <span class="howto-key">Pegas / Bunyi / Sonar</span>), coba interaksi langsung di kanvas, &amp; arahkan <span class="howto-key">Probe ⊕</span> untuk mengukur titik gelombang.</p>
               </div>
             </div>
 
             <div class="howto-card">
               <div class="howto-card-ico"><span class="step-num">3</span></div>
               <div class="howto-card-body">
-                <strong>Selesaikan 3 Misi per Topik</strong>
-                <p>Atur parameter → jalankan gelombang → raih hingga <strong>★★★</strong> di tiap misi (3 misi/topik).</p>
+                <strong>Amati Rumus Live &amp; Efek Langsung</strong>
+                <p>Setiap menggeser slider <span class="howto-key">A</span> <span class="howto-key">f</span> <span class="howto-key">v</span> atau tombol lab, variabel pada kartu <strong>Rumus Live</strong> langsung menyala disertai penjelasan sebab-akibatnya.</p>
               </div>
             </div>
 
             <div class="howto-card">
               <div class="howto-card-ico"><span class="step-num">4</span></div>
               <div class="howto-card-body">
-                <strong>Materi, Rumus &amp; Pintasan Cepat</strong>
-                <p>Buka <span class="howto-key">Bandingkan</span>, <span class="howto-key">Buku Materi</span>, &amp; <span class="howto-key">Rumus KaTeX</span>. Pintasan simulasi: <span class="howto-key">Spasi</span> Play/Pause, <span class="howto-key">P</span> Probe, <span class="howto-key">R</span> Reset.</p>
+                <strong>Taklukkan 6 Misi Lintas Contoh Nyata</strong>
+                <p>Tiap misi memakai contoh nyata berbeda (<strong>Tali, Air, Gitar</strong> &amp; <strong>Pegas, Bunyi, Sonar</strong>) dengan skor hingga <strong>★★★</strong>. Pintasan: <span class="howto-key">Spasi</span> Play/Pause, <span class="howto-key">P</span> Probe, <span class="howto-key">R</span> Reset.</p>
               </div>
             </div>
           </div>
@@ -66,22 +66,22 @@
               <span class="about-pill-tag">Game Edukasi Fisika 2D</span>
               <h3>WAVE ADVENTURE</h3>
               <p class="about-sub">Petualangan Dunia Gelombang</p>
-              <p class="about-tagline">Belajar gelombang transversal &amp; longitudinal lewat eksperimen langsung dan misi interaktif.</p>
+              <p class="about-tagline">Media edukasi fisika interaktif yang menghubungkan konsep gelombang transversal &amp; longitudinal dengan 6 penerapan nyata, rumus live otomatis, dan misi tantangan.</p>
             </div>
           </div>
 
           <div class="about-stats-row">
             <div class="about-stat">
-              <strong>2 Topik</strong>
-              <span>Tali &amp; Pegas</span>
+              <strong>6 Contoh Nyata</strong>
+              <span>Tali, Air, Gitar, Pegas, Bunyi, Sonar</span>
             </div>
             <div class="about-stat">
-              <strong>4 Mode</strong>
-              <span>Manual, Osilasi, Pulsa, Misi</span>
+              <strong>2 Mode Utama</strong>
+              <span>Simulasi Lab &amp; Mode Misi</span>
             </div>
             <div class="about-stat">
-              <strong>6 Misi</strong>
-              <span>3 Misi / Topik</span>
+              <strong>6 Misi Nyata</strong>
+              <span>1 Misi per Contoh (★★★)</span>
             </div>
           </div>
 
@@ -135,8 +135,8 @@
           </div>
 
           <div class="sim-info-box">
-            Mengatur volume efek klik tombol, dentingan lonceng misi, ping sensor, serta bunyi hentakan tali dan
-            dorongan slinky (Web Audio API).
+            Mengatur volume efek klik tombol, dentingan lonceng misi, tetesan air kolam, petikan 3 senar gitar,
+            uji nada gelombang bunyi, ping sonar, serta hentakan tali &amp; pegas (Web Audio API).
           </div>
         </div>
         <div class="modal-footer modal-footer--between">
@@ -154,9 +154,9 @@
             aria-label="Tutup">✕</button>
         </div>
         <div class="modal-body">
-          <p class="formula-intro">
-            Seluruh animasi tali/pegas dan gerakan partikel di kanvas dihitung langsung dari persamaan gelombang
-            berjalan berikut menggunakan parameter aktif saat ini:
+          <p class="formula-intro" id="formula-intro-text">
+            Seluruh animasi gelombang di kanvas dihitung langsung dari persamaan fisika berikut menggunakan parameter
+            aktif saat ini:
           </p>
           <div class="formula-main-box">
             <span class="formula-tag" id="formula-main-tag">Persamaan Gelombang Berjalan</span>
@@ -198,13 +198,9 @@
               <div id="katex-energy" class="katex-slot"></div>
             </div>
           </div>
-          <div class="sim-info-box">
-            <strong>Catatan fisika:</strong> cepat rambat <span class="js-katex-auto" data-tex="v">v</span> ditentukan oleh <em>medium</em> (tali:
-            <span class="js-katex-auto" data-tex="v = \\sqrt{\\frac{F}{\\mu}}">v = √(F/μ)</span>; pegas:
-            <span class="js-katex-auto" data-tex="v = L\\sqrt{\\frac{k}{m}}">v = L√(k/m)</span>), sedangkan frekuensi
-            <span class="js-katex-auto" data-tex="f">f</span> ditentukan oleh <em>sumber</em>. Di game, slider <span class="js-katex-auto" data-tex="v">v</span> berarti
-            mengganti tegangan tali / kekakuan pegas. Nilai energi <span class="js-katex-auto" data-tex="E">E</span> dihitung untuk segmen bermassa
-            <span class="js-katex-auto" data-tex="m = 0{,}2\\;\\text{kg}">m = 0,2 kg</span> (tali) atau <span class="js-katex-auto" data-tex="m = 4{,}0\\;\\text{kg}">m = 4,0 kg</span> (slinky) guna memperlihatkan sifat <span class="js-katex-auto" data-tex="E \\propto A^2 f^2">E ∝ A² f²</span>.
+          <div class="sim-info-box" id="formula-physics-note">
+            <strong>Catatan fisika:</strong> cepat rambat <span class="js-katex-auto" data-tex="v">v</span> ditentukan oleh <em>medium</em>, sedangkan frekuensi
+            <span class="js-katex-auto" data-tex="f">f</span> ditentukan oleh <em>sumber</em>.
           </div>
         </div>
         <div class="modal-footer">
@@ -277,12 +273,12 @@
                   aria-label="Animasi Gelombang Transversal pada Tali"></canvas>
               </div>
               <ul class="compare-points">
-                <li><strong>Media:</strong> Tali / permukaan air.</li>
+                <li><strong>Contoh nyata:</strong> Tali, riak air kolam, &amp; senar gitar.</li>
                 <li><strong>Arah getar:</strong> Naik-turun (vertikal), <strong>tegak lurus</strong> terhadap arah
                   rambat (horizontal).</li>
                 <li><strong>Ciri utama:</strong> Memiliki <strong>Puncak (Crest)</strong> dan <strong>Lembah
                     (Trough)</strong>.</li>
-                <li><strong>1 λ:</strong> Jarak 1 puncak + 1 lembah (atau puncak ke puncak berikutnya).</li>
+                <li><strong><span class="js-katex-auto" data-tex="1\\,\\lambda">1 λ</span>:</strong> Jarak 1 puncak + 1 lembah (atau puncak ke puncak berikutnya).</li>
               </ul>
             </div>
 
@@ -297,7 +293,7 @@
                   aria-label="Animasi Gelombang Longitudinal pada Slinky"></canvas>
               </div>
               <ul class="compare-points">
-                <li><strong>Media:</strong> Pegas (slinky) / udara (bunyi).</li>
+                <li><strong>Contoh nyata:</strong> Pegas (slinky), gelombang bunyi, &amp; sonar kapal selam.</li>
                 <li><strong>Arah getar:</strong> Maju-mundur (horizontal), <strong>sejajar</strong> dengan arah rambat.
                 </li>
                 <li><strong>Ciri utama:</strong> Memiliki <strong>Rapatan</strong> (<span class="js-katex-auto"

@@ -903,57 +903,310 @@ function drawLiveLongitudinalSlinky(ctx, eqStartX, eqEndX, midY, coilRadius, opt
   }
 }
 
-function renderLevelPreviews() {
+const levelPreviewState = {
+  1: { idx: 0, manualUntil: 0 },
+  2: { idx: 0, manualUntil: 0 },
+};
+
+function setLevelPreviewIndex(levelId, idx, nowSec = performance.now() / 1000) {
+  const st = levelPreviewState[levelId];
+  if (!st) return;
+  st.idx = ((Number(idx) || 0) % 3 + 3) % 3;
+  st.manualUntil = nowSec + 8;
+  syncLevelPreviewChips(levelId, st.idx);
+}
+
+function syncLevelPreviewChips(levelId, activeIdx) {
+  document.querySelectorAll(`[data-action="preview-media"][data-level="${levelId}"]`).forEach((chip) => {
+    chip.classList.toggle('level-media-chip--active', Number(chip.dataset.idx) === activeIdx);
+  });
+}
+
+function renderLevelPreviews(time = 0) {
+  const nowSec = performance.now() / 1000;
+  [1, 2].forEach((lvl) => {
+    const st = levelPreviewState[lvl];
+    if (nowSec > st.manualUntil) {
+      const autoIdx = Math.floor(time / 3.4) % 3;
+      if (autoIdx !== st.idx) {
+        st.idx = autoIdx;
+        syncLevelPreviewChips(lvl, autoIdx);
+      }
+    }
+  });
+
   const c1 = document.getElementById('preview-level-1');
   if (c1) {
-    const ctx = c1.getContext('2d');
-    const w = c1.width;
-    const h = c1.height;
-    drawSkyAndClouds(ctx, w, h, 2);
-    drawHillsAndRiver(ctx, w, h, 2, false);
-    drawGrassyCliff(ctx, 0, h * 0.7, 92, h * 0.35, 'left', 0);
-    drawGrassyCliff(ctx, w - 82, h * 0.7, 82, h * 0.35, 'right', 0);
-    drawWoodenPost(ctx, w - 42, h * 0.72, 74);
-    const span = w - 42 - 64;
-    const midY = h * 0.48;
-    ctx.save();
-    ctx.beginPath();
-    for (let i = 0; i <= 80; i++) {
-      const u = i / 80;
-      const x = 64 + u * span;
-      const y = midY - Math.sin(u * 2.5 * Math.PI * 2) * 22;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    const info1 = resizeCanvasToDisplaySize(c1);
+    if (info1) {
+    const { ctx, w, h } = info1;
+    const idx1 = levelPreviewState[1].idx;
+
+    if (idx1 === 0) {
+      // 1. Tali Transversal
+      drawSkyAndClouds(ctx, w, h, time * 0.4 + 2);
+      drawHillsAndRiver(ctx, w, h, time * 0.4 + 2, false);
+      drawGrassyCliff(ctx, 0, h * 0.72, 84, h * 0.34, 'left', time);
+      drawGrassyCliff(ctx, w - 76, h * 0.72, 76, h * 0.34, 'right', time);
+      drawWoodenPost(ctx, w - 40, h * 0.74, 72);
+      const span = w - 40 - 58;
+      const midY = h * 0.49;
+      ctx.save();
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const u = i / 80;
+        const x = 58 + u * span;
+        const y = midY - Math.sin(u * 2.5 * Math.PI * 2 - time * 3.4) * 20;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      ctx.strokeStyle = '#c58f56';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.restore();
+      drawCalloutPill(ctx, 84, 24, '🪢 Contoh 1: Tali', '#fff8e7');
+    } else if (idx1 === 1) {
+      // 2. Air Kolam + Keran Pendek + Perahu Kertas naik-turun di tempat
+      drawSkyAndClouds(ctx, w, h, time * 0.4 + 3);
+      drawHillsAndRiver(ctx, w, h, time * 0.4 + 3, false);
+      const waterY = h * 0.6;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i <= 90; i++) {
+        const u = i / 90;
+        const x = u * w;
+        const y = waterY - Math.sin(u * 3.0 * Math.PI * 2 - time * 3.4) * 10;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      const wg = ctx.createLinearGradient(0, waterY - 10, 0, h);
+      wg.addColorStop(0, '#38bdf8');
+      wg.addColorStop(1, '#0c4a6e');
+      ctx.fillStyle = wg;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // Keran pendek di tepi kiri kolam + aliran air
+      drawRoundedRect(ctx, 6, waterY - 46, 36, 12, 4);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(186, 244, 255, 0.88)';
+      ctx.fillRect(32, waterY - 34, 6, 34);
+
+      // Perahu kertas naik-turun di tempat
+      const bx = w * 0.68;
+      const bu = bx / w;
+      const by = waterY - Math.sin(bu * 3.0 * Math.PI * 2 - time * 3.4) * 10;
+      ctx.translate(bx, by - 2);
+      ctx.beginPath();
+      ctx.moveTo(-16, 0);
+      ctx.lineTo(16, 0);
+      ctx.lineTo(10, 8);
+      ctx.lineTo(-10, 8);
+      ctx.closePath();
+      ctx.fillStyle = '#fffaf0';
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-9, 0);
+      ctx.lineTo(0, -13);
+      ctx.lineTo(9, 0);
+      ctx.closePath();
+      ctx.fillStyle = '#fef3c7';
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      drawCalloutPill(ctx, 102, 24, '💧 Contoh 2: Air Kolam', '#e0f2fe', '#0c4a6e');
+    } else {
+      // 3. Gitar 3 Senar
+      ctx.save();
+      const wood = ctx.createLinearGradient(0, 0, 0, h);
+      wood.addColorStop(0, '#b87236');
+      wood.addColorStop(1, '#6f3e19');
+      ctx.fillStyle = wood;
+      ctx.fillRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.54, 52, 0, Math.PI * 2);
+      ctx.fillStyle = '#25150c';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#f5d28c';
+      ctx.stroke();
+
+      const sY = [h * 0.34, h * 0.54, h * 0.74];
+      const sCol = ['#e6a84c', '#ffd666', '#fff2c2'];
+      const sW = [4.4, 3.0, 1.9];
+      for (let s = 0; s < 3; s++) {
+        ctx.beginPath();
+        const amp = s === 1 ? 15 * Math.cos(time * 7.5) : 6 * Math.cos(time * (5 + s * 2.5));
+        for (let i = 0; i <= 60; i++) {
+          const u = i / 60;
+          const x = 28 + u * (w - 56);
+          const y = sY[s] - amp * Math.sin(Math.PI * u);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = sCol[s];
+        ctx.lineWidth = sW[s];
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#3b2314';
+      ctx.fillRect(20, 26, 12, h - 52);
+      ctx.fillRect(w - 32, 26, 12, h - 52);
+      ctx.restore();
+      drawCalloutPill(ctx, 98, 22, '🎸 Contoh 3: Senar Gitar', '#fef3c7', '#78350f');
     }
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 11;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    ctx.strokeStyle = '#c58f56';
-    ctx.lineWidth = 6.5;
-    ctx.stroke();
+    // Indikator titik 3 contoh di pojok kanan atas frame preview
+    ctx.save();
+    for (let d = 0; d < 3; d++) {
+      ctx.beginPath();
+      ctx.arc(w - 44 + d * 13, 20, d === idx1 ? 4.5 : 3, 0, Math.PI * 2);
+      ctx.fillStyle = d === idx1 ? '#facc15' : 'rgba(255, 255, 255, 0.72)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
     ctx.restore();
+    }
   }
 
   const c2 = document.getElementById('preview-level-2');
   if (c2) {
-    const ctx = c2.getContext('2d');
-    const w = c2.width;
-    const h = c2.height;
-    drawSkyAndClouds(ctx, w, h, 5);
-    drawHillsAndRiver(ctx, w, h, 5, false);
-    drawGrassyCliff(ctx, 0, h * 0.7, 92, h * 0.35, 'left', 0);
-    drawGrassyCliff(ctx, w - 82, h * 0.7, 82, h * 0.35, 'right', 0);
-    drawWoodenPost(ctx, w - 42, h * 0.72, 74);
-    const startX = 64;
-    const span = w - 42 - startX;
-    const midY = h * 0.48;
-    const xs = [];
-    for (let i = 0; i <= 24; i++) {
-      const u = i / 24;
-      xs.push(startX + u * span + Math.sin(u * 2.2 * Math.PI * 2) * 11);
+    const info2 = resizeCanvasToDisplaySize(c2);
+    if (info2) {
+    const { ctx, w, h } = info2;
+    const idx2 = levelPreviewState[2].idx;
+
+    if (idx2 === 0) {
+      // 1. Pegas Slinky
+      drawSkyAndClouds(ctx, w, h, time * 0.4 + 5);
+      drawHillsAndRiver(ctx, w, h, time * 0.4 + 5, false);
+      drawGrassyCliff(ctx, 0, h * 0.72, 84, h * 0.34, 'left', time);
+      drawGrassyCliff(ctx, w - 76, h * 0.72, 76, h * 0.34, 'right', time);
+      drawWoodenPost(ctx, w - 40, h * 0.74, 72);
+      const startX = 58;
+      const span = w - 40 - startX;
+      const midY = h * 0.50;
+      const xs = [];
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        xs.push(startX + u * span + Math.sin(u * 2.2 * Math.PI * 2 - time * 3.4) * 10);
+      }
+      drawHelicalSpring(ctx, xs, midY, 6.2, 20, null, 0.7);
+      drawCalloutPill(ctx, 90, 24, '🌀 Contoh 1: Pegas', '#dff0ff', '#1b4f82');
+    } else if (idx2 === 1) {
+      // 2. Gelombang Bunyi (Speaker + Busur Tekanan + 1 Baris Molekul + 👂 Pendengar)
+      ctx.save();
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#eef7ff');
+      bg.addColorStop(1, '#dbeafe');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      drawRoundedRect(ctx, 18, h * 0.34, 34, h * 0.42, 8);
+      ctx.fillStyle = '#3b4252';
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      const cols = 18;
+      const startX = 68;
+      const span = w - 116;
+      const dx0 = span / cols;
+      const midY = h * 0.56;
+      for (let i = 0; i < cols; i++) {
+        const u = i / cols;
+        const x0 = startX + i * dx0;
+        const comp = -Math.cos(u * 2.2 * Math.PI * 2 - time * 3.6);
+        if (comp > 0.25) {
+          ctx.beginPath();
+          ctx.moveTo(x0 - 3, midY - 30);
+          ctx.quadraticCurveTo(x0 + 9, midY, x0 - 3, midY + 30);
+          ctx.strokeStyle = `rgba(245, 130, 32, ${(comp * 0.65).toFixed(2)})`;
+          ctx.lineWidth = 2.5 + comp * 3.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+      }
+      for (let i = 0; i <= cols; i++) {
+        const u = i / cols;
+        const x = startX + i * dx0 + dx0 * 0.48 * Math.sin(u * 2.2 * Math.PI * 2 - time * 3.6);
+        ctx.beginPath();
+        ctx.arc(x, midY, i === 9 ? 5.2 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = i === 9 ? '#ef4444' : '#2563eb';
+        ctx.fill();
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      ctx.font = '700 18px Fredoka, Nunito, sans-serif';
+      ctx.fillStyle = INK;
+      ctx.textAlign = 'center';
+      ctx.fillText('👂', w - 26, midY + 6);
+      ctx.restore();
+      drawCalloutPill(ctx, 94, 24, '🔊 Contoh 2: Bunyi', '#fff0cf', '#8c4c08');
+    } else {
+      // 3. Sonar Kapal Selam / USG
+      ctx.save();
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0e4a66');
+      bg.addColorStop(1, '#08263a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Kapal selam mini
+      drawRoundedRect(ctx, 20, h * 0.42, 54, 28, 14);
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+
+      // Karang target
+      ctx.beginPath();
+      ctx.ellipse(w - 42, h * 0.56, 18, 36, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fill();
+      ctx.stroke();
+
+      // Pulsa pergi & gema pulang
+      const cyc = (time * 0.65) % 2;
+      const going = cyc < 1;
+      const u = going ? cyc : 2 - cyc;
+      const px = 84 + u * (w - 152);
+      ctx.strokeStyle = going ? '#5efce8' : '#fde047';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(px, h * 0.56, 26, going ? -0.65 : Math.PI - 0.65, going ? 0.65 : Math.PI + 0.65);
+      ctx.stroke();
+      ctx.restore();
+      drawCalloutPill(ctx, 102, 22, '🚢 Contoh 3: Sonar', '#dcfffb', '#0b4f4a');
     }
-    drawHelicalSpring(ctx, xs, midY, 6.5, 21, null, 0.72);
+    // Indikator titik 3 contoh di pojok kanan atas frame preview
+    ctx.save();
+    for (let d = 0; d < 3; d++) {
+      ctx.beginPath();
+      ctx.arc(w - 44 + d * 13, 20, d === idx2 ? 4.5 : 3, 0, Math.PI * 2);
+      ctx.fillStyle = d === idx2 ? '#facc15' : 'rgba(255, 255, 255, 0.72)';
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+    }
+    ctx.restore();
+    }
   }
 }
 
@@ -990,14 +1243,18 @@ function drawProbeSensorOverlay(ctx, startX, endX, eqY, scalePx, waveFrontX, tim
   let inVertRange = false;
 
   if (isL1) {
-    const yM = transversePhysics.displacementAt(xM, transversePhysics.simTime, waveFrontX);
+    const yM = typeof evalActiveMediaDisp === 'function'
+      ? evalActiveMediaDisp(xM, waveFrontX)
+      : transversePhysics.displacementAt(xM, transversePhysics.simTime, waveFrontX);
     waveY = eqY - yM * scalePx;
     const distToRope = Math.abs(ty - waveY);
     const bandHalf = Math.max(30, phys.A * scalePx + 18);
     inVertRange = distToRope <= 28 || (phys.playing && Math.abs(ty - eqY) <= bandHalf);
   } else {
     const pxPerMeterX = span / L;
-    const xiM = longitudinalPhysics.displacementAt(xM, longitudinalPhysics.simTime, waveFrontX);
+    const xiM = typeof evalActiveMediaDisp === 'function'
+      ? evalActiveMediaDisp(xM, waveFrontX)
+      : longitudinalPhysics.displacementAt(xM, longitudinalPhysics.simTime, waveFrontX);
     waveX = eqCanvasX + xiM * pxPerMeterX;
     inVertRange = Math.abs(ty - eqY) <= scalePx + 24;
   }

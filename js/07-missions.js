@@ -377,58 +377,135 @@ function renderMissionPanelUI() {
   const isExplore = mode === 'explore';
   const isPulse = mode === 'pulse';
   const isMission = mode === 'mission';
+  const media = getCurrentMediaMeta();
 
   const manualBlock = document.getElementById('manual-panel-block');
   if (manualBlock) manualBlock.hidden = !isManual;
   document.getElementById('mission-panel-block').hidden = !isMission;
   document.getElementById('mission-action-row').hidden = !isMission;
   document.getElementById('pulse-panel-block').hidden = !isPulse;
+
+  const sourceRow = document.getElementById('source-mode-row');
+  // Bunyi langsung aktif di mode Osilasi (tanpa tombol Manual/Osilasi yang membingungkan)
+  if (sourceRow) sourceRow.hidden = isMission || media.id === 'sound';
+
+  // Label adaptif 2 mode sumber sesuai contoh nyata
+  const lblManual = document.getElementById('tab-mode-manual-lbl');
+  const lblExplore = document.getElementById('tab-mode-explore-lbl');
+  const tabManualBtn = document.getElementById('tab-mode-manual');
+  if (lblManual && lblExplore && tabManualBtn) {
+    if (media.id === 'water') {
+      lblManual.textContent = '1 Tetes';
+      lblExplore.textContent = 'Aliran Deras';
+      tabManualBtn.dataset.mode = 'manual';
+    } else if (media.id === 'guitar') {
+      lblManual.textContent = 'Petik Bebas';
+      lblExplore.textContent = 'Stasioner';
+      tabManualBtn.dataset.mode = 'manual';
+    } else if (media.id === 'ultrasonic') {
+      lblManual.textContent = 'Pulsa Sonar';
+      lblExplore.textContent = 'Kontinu';
+      tabManualBtn.dataset.mode = 'pulse';
+    } else {
+      lblManual.textContent = 'Manual';
+      lblExplore.textContent = 'Osilasi';
+      tabManualBtn.dataset.mode = 'manual';
+    }
+  }
+
+  // Topbar tengah: saat Simulasi hanya tampil 3 tab contoh nyata (Tali/Air/Gitar atau Pegas/Bunyi/Sonar);
+  // saat Mode Misi tampil penanda Misi + tombol cepat ke Simulasi (nol tumpukan tab!)
+  const topTabs = document.getElementById('sim-mode-tabs');
+  if (topTabs) {
+    if (isMission) {
+      topTabs.innerHTML = `
+        <span class="mode-tab mode-tab--active" aria-current="page">
+          <svg class="ui-ico ui-ico--sm"><use href="#ico-star"></use></svg>
+          <span>Mode Misi</span>
+        </span>
+        <button type="button" class="mode-tab" data-action="set-sim-main" data-main="sim"
+          title="Pindah ke Simulasi 3 Contoh Penerapan">
+          <svg class="ui-ico ui-ico--sm"><use href="#ico-wave"></use></svg>
+          <span>Ke Simulasi</span>
+        </button>`;
+    } else {
+      const list = MEDIA_CONFIG[appState.activeLevel] || MEDIA_CONFIG[1];
+      topTabs.innerHTML = list
+        .map(
+          (item) => `
+          <button type="button" class="mode-tab ${item.id === media.id ? 'mode-tab--active' : ''}"
+            role="tab" aria-selected="${item.id === media.id}" data-action="set-media" data-media="${item.id}">
+            <span>${item.icon}</span><span>${item.label}</span>
+          </button>`
+        )
+        .join('');
+    }
+  }
+
+  const stageChip = document.getElementById('sim-stage-chip');
+  if (stageChip) {
+    // Saat media khusus (Air/Gitar/Bunyi/Sonar) aktif, strip lab menggantikan chip status agar kiri atas kanvas 1 baris bersih!
+    const hasLabStrip = !isMission && media.id !== 'rope' && media.id !== 'slinky';
+    stageChip.hidden = hasLabStrip;
+  }
+
   // Bar bawah kanvas selalu tampil agar Energi terlihat di semua mode; Slow-Mo & Ujung untuk Manual, Osilasi & Pulsa
   document.getElementById('explore-extras').hidden = false;
   const speedGrp = document.getElementById('hud-speed-group');
   const bndGrp = document.getElementById('boundary-option-block');
   const misNote = document.getElementById('hud-mission-note');
   if (speedGrp) speedGrp.hidden = isMission;
-  if (bndGrp) bndGrp.hidden = isMission;
-  if (misNote) misNote.hidden = !isMission;
+  // Di Senar Gitar, kedua ujung (bridge & nut) secara fisika selalu terikat mati sehingga tombol Ujung Bebas disembunyikan
+  if (bndGrp) bndGrp.hidden = isMission || media.id === 'guitar';
+  if (misNote) {
+    misNote.hidden = !isMission && media.id !== 'guitar';
+    if (!isMission && media.id === 'guitar') {
+      misNote.textContent = '🎸 Kedua ujung senar (bridge & nut) selalu terikat membentuk simpul';
+    } else if (isMission) {
+      misNote.textContent = '⭐ Mode Misi: fokus atur parameter target';
+    }
+  }
   document.getElementById('sim-playback-row').hidden = isMission || isPulse || isManual;
 
-  document.getElementById('tab-mode-manual')?.classList.toggle('mode-tab--active', isManual);
-  document.getElementById('tab-mode-explore')?.classList.toggle('mode-tab--active', isExplore);
-  document.getElementById('tab-mode-pulse')?.classList.toggle('mode-tab--active', isPulse);
-  document.getElementById('tab-mode-mission')?.classList.toggle('mode-tab--active', isMission);
-  document.getElementById('tab-mode-manual')?.setAttribute('aria-selected', String(isManual));
+  // 2 Pill Sumber Getar Adaptif di Panel Kanan
+  const leftActive = media.id === 'ultrasonic' ? isPulse : isManual;
+  document.getElementById('tab-mode-manual')?.classList.toggle('source-pill--active', leftActive);
+  document.getElementById('tab-mode-explore')?.classList.toggle('source-pill--active', isExplore);
+  document.getElementById('tab-mode-manual')?.setAttribute('aria-selected', String(leftActive));
   document.getElementById('tab-mode-explore')?.setAttribute('aria-selected', String(isExplore));
-  document.getElementById('tab-mode-pulse')?.setAttribute('aria-selected', String(isPulse));
-  document.getElementById('tab-mode-mission')?.setAttribute('aria-selected', String(isMission));
 
   if (isManual) {
     const isL1 = appState.activeLevel === 1;
     const titleEl = document.getElementById('manual-title');
     const descEl = document.getElementById('manual-desc');
     const pillEl = document.getElementById('manual-pos-pill');
-    if (titleEl) titleEl.textContent = isL1 ? 'Gerakkan Tali Manual' : 'Dorong Pegas Manual';
-    if (descEl) {
-      descEl.textContent = isL1
-        ? 'Tahan & goyangkan tangan karakter naik-turun pakai mouse!'
-        : 'Tahan & goyangkan tangan karakter maju-mundur pakai mouse!';
+    const quickBtn = document.getElementById('btn-manual-quick-action');
+    if (titleEl) titleEl.textContent = media.manualTitle;
+    if (descEl) descEl.textContent = media.manualDesc;
+    if (quickBtn) {
+      quickBtn.textContent =
+        media.id === 'water'
+          ? '💧 Teteskan Air'
+          : media.id === 'guitar'
+            ? '🎸 Petik Senar'
+            : '⚡ Kirim 1 Pulsa';
     }
     if (pillEl) {
       const hPos = manualRuntime.states[appState.activeLevel]?.handPos || 0;
-      pillEl.textContent = `${isL1 ? 'y₀' : 'ξ₀'} = ${fmtId(hPos, 2)} m`;
+      pillEl.textContent =
+        media.id === 'water'
+          ? `h = ${fmtId(WATER_DEPTH_PRESETS[mediaLab.water.depth].h, 2)} m`
+          : media.id === 'guitar'
+            ? `Senar ${GUITAR_STRINGS[mediaLab.guitar.activeString].name}`
+            : `${isL1 ? 'y₀' : 'ξ₀'} = ${fmtId(hPos, 2)} m`;
     }
   }
 
   if (isPulse) {
-    const isL1 = appState.activeLevel === 1;
-    document.getElementById('pulse-title').textContent = isL1
-      ? 'Pulsa Tunggal Tali'
-      : 'Pulsa Rapatan Slinky';
-    document.getElementById('pulse-desc').textContent = isL1
-      ? 'Satu klik = satu hentakan tunggal ke kanan.'
-      : 'Satu klik = satu dorongan rapatan ke kanan.';
+    document.getElementById('pulse-title').textContent = media.pulseTitle;
+    document.getElementById('pulse-desc').textContent = media.pulseDesc;
     const pulseLbl = document.getElementById('btn-send-pulse-label');
-    if (pulseLbl) pulseLbl.textContent = isL1 ? 'Kirim Pulsa' : 'Dorong Pulsa';
+    if (pulseLbl) pulseLbl.textContent = media.pulseBtn;
     document.getElementById('pulse-count-pill').textContent = `Pulsa: ${pulseRuntime.getActiveCount(appState.activeLevel)}`;
   }
 

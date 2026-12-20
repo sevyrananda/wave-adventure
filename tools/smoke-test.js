@@ -128,6 +128,15 @@ try {
     for (let m = 0; m < 3; m++) {
       run(`missionRuntime.activeIndex[appState.activeLevel] = ${m}; setSimMode('mission'); launchMissionExecution(); for (let i=0;i<600 && missionRuntime.phase==='running';i++){ stepMissionPhysics(0.03);} `);
     }
+    // Uji semua 3 media simulasi per topik
+    const mediaList = level === 1 ? ['rope', 'water', 'guitar'] : ['slinky', 'sound', 'ultrasonic'];
+    for (const mid of mediaList) {
+      run(`setSimMode('explore'); setMediaType('${mid}'); getActivePhysics().playing = true;`);
+      step(4);
+      run(`setSimMode('manual'); manualRuntime.setTargetHand(appState.activeLevel, appState.activeLevel === 1 ? 0.6 : 0.1);`);
+      step(4);
+    }
+    run(`setMediaType('${mediaList[0]}');`);
     run(`toggleProbe(true); appState.probe.tx = 400; appState.probe.ty = 260;`);
     step(4);
     run(`toggleProbe(false);`);

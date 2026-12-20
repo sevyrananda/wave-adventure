@@ -16,11 +16,11 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="css/00-base.css" />
-  <link rel="stylesheet" href="css/01-scenes.css" />
-  <link rel="stylesheet" href="css/02-simulation.css?v=hd11" />
-  <link rel="stylesheet" href="css/03-modals.css" />
+  <link rel="stylesheet" href="css/01-scenes.css?v=hd35" />
+  <link rel="stylesheet" href="css/02-simulation.css?v=hd24" />
+  <link rel="stylesheet" href="css/03-modals.css?v=hd25" />
   <link rel="stylesheet" href="css/04-features.css?v=hd11" />
-  <link rel="stylesheet" href="css/05-redesigns.css" />
+  <link rel="stylesheet" href="css/05-redesigns.css?v=hd33" />
 </head>
 
 <body>
@@ -126,23 +126,33 @@
               <span class="home-mini-badge home-mini-badge--mint">
                 <svg class="ui-ico ui-ico--xs">
                   <use href="#ico-wave"></use>
-                </svg> 2 Jenis Gelombang
+                </svg> 6 Penerapan Nyata
               </span>
               <span class="home-mini-badge home-mini-badge--amber">
                 <svg class="ui-ico ui-ico--xs">
                   <use href="#ico-star"></use>
-                </svg> 3 Misi / Topik
+                </svg> 6 Misi Fisika
               </span>
               <span class="home-mini-badge home-mini-badge--sky">
                 <svg class="ui-ico ui-ico--xs">
                   <use href="#ico-formula"></use>
-                </svg> Rumus Interaktif
+                </svg> Rumus Live Interaktif
               </span>
             </div>
             <p class="home-feature-text">
-              Eksperimen langsung dengan <strong>tali</strong> &amp; <strong>pegas slinky</strong>, amati pengaruh
-              <strong>amplitudo &amp; frekuensi terhadap energi</strong>, dan taklukkan semua misi fisika!
+              Pahami konsep <strong>Gelombang Transversal</strong> &amp; <strong>Longitudinal</strong> lewat simulasi
+              nyata, rumus live yang menyala saat diubah, dan misi tantangan:
             </p>
+            <div class="home-topics-preview">
+              <div class="home-topic-line">
+                <span class="home-topic-tag home-topic-tag--t">Transversal</span>
+                <span>🪢 Tali • 💧 Air Kolam • 🎸 Senar Gitar</span>
+              </div>
+              <div class="home-topic-line">
+                <span class="home-topic-tag home-topic-tag--l">Longitudinal</span>
+                <span>🌀 Pegas • 🔊 Bunyi • 🚢 Sonar</span>
+              </div>
+            </div>
           </div>
 
           <!-- Dek Tombol Menu Utama -->
@@ -218,7 +228,7 @@
           <img src="assets/character-portrait.png" alt="Karakter Wave Adventure" class="banner-avatar" />
           <div>
             <h2>Siap Menjelajahi Dunia Gelombang?</h2>
-            <p>Pilih jenis gelombang di bawah untuk bereksperimen dengan tali atau pegas dan selesaikan misinya!</p>
+            <p>Pilih jenis gelombang untuk bereksperimen dengan 6 penerapan fisika nyata (klik chip contoh di kartu untuk melihat pratinjaunya) atau langsung jalankan misinya!</p>
           </div>
         </div>
 
@@ -235,9 +245,14 @@
                 aria-label="Ilustrasi Gelombang Transversal pada Tali"></canvas>
             </div>
             <p class="level-desc">
-              Amati bagaimana getaran naik-turun pada tali membentuk puncak dan lembah gelombang yang merambat tegak
-              lurus terhadap arah getarannya.
+              Amati bagaimana getaran naik-turun membentuk puncak dan lembah gelombang yang merambat tegak lurus
+              terhadap arah getarannya.
             </p>
+            <div class="level-media-chips" aria-label="3 Simulasi Transversal">
+              <button type="button" class="level-media-chip level-media-chip--active" data-action="preview-media" data-level="1" data-idx="0">🪢 Tali</button>
+              <button type="button" class="level-media-chip" data-action="preview-media" data-level="1" data-idx="1">💧 Air Kolam</button>
+              <button type="button" class="level-media-chip" data-action="preview-media" data-level="1" data-idx="2">🎸 Senar Gitar</button>
+            </div>
             <div class="level-progress-block">
               <div class="level-progress-label">
                 <span>Progres &amp; Misi</span>
@@ -247,9 +262,14 @@
                 <div class="progress-fill progress-fill--green" id="level1-progress-bar" style="width: 0%"></div>
               </div>
             </div>
-            <button type="button" class="btn btn--green btn--block" data-action="select-level" data-level="1">
-              MULAI TRANSVERSAL
-            </button>
+            <div class="level-action-row">
+              <button type="button" class="btn btn--green" data-action="select-level" data-level="1">
+                🧪 Simulasi (3 Contoh)
+              </button>
+              <button type="button" class="btn btn--amber" data-action="select-level-mission" data-level="1">
+                ⭐ Mode Misi
+              </button>
+            </div>
           </article>
 
           <!-- TOPIK 2 CARD -->
@@ -264,9 +284,14 @@
                 aria-label="Ilustrasi Gelombang Longitudinal pada Pegas Slinky"></canvas>
             </div>
             <p class="level-desc">
-              Temukan bagaimana dorongan maju-mundur pada pegas (slinky) menghasilkan rapatan dan renggangan yang
-              merambat searah dengan getarannya.
+              Temukan bagaimana dorongan maju-mundur menghasilkan rapatan dan renggangan yang merambat searah dengan
+              getarannya.
             </p>
+            <div class="level-media-chips" aria-label="3 Simulasi Longitudinal">
+              <button type="button" class="level-media-chip level-media-chip--active" data-action="preview-media" data-level="2" data-idx="0">🌀 Pegas</button>
+              <button type="button" class="level-media-chip" data-action="preview-media" data-level="2" data-idx="1">🔊 Bunyi</button>
+              <button type="button" class="level-media-chip" data-action="preview-media" data-level="2" data-idx="2">🚢 Sonar</button>
+            </div>
             <div class="level-progress-block">
               <div class="level-progress-label">
                 <span>Progres &amp; Misi</span>
@@ -276,9 +301,14 @@
                 <div class="progress-fill progress-fill--blue" id="level2-progress-bar" style="width: 0%"></div>
               </div>
             </div>
-            <button type="button" class="btn btn--blue btn--block" data-action="select-level" data-level="2">
-              MULAI LONGITUDINAL
-            </button>
+            <div class="level-action-row">
+              <button type="button" class="btn btn--blue" data-action="select-level" data-level="2">
+                🧪 Simulasi (3 Contoh)
+              </button>
+              <button type="button" class="btn btn--amber" data-action="select-level-mission" data-level="2">
+                ⭐ Mode Misi
+              </button>
+            </div>
           </article>
         </div>
       </div>
@@ -371,35 +401,8 @@
             <div class="wood-pill" id="sim-level-title">Gelombang Transversal</div>
           </div>
 
-          <div class="sim-mode-tabs" id="sim-mode-tabs" role="tablist" aria-label="Mode Simulasi">
-            <button type="button" class="mode-tab mode-tab--active" id="tab-mode-manual" role="tab" aria-selected="true"
-              data-action="set-sim-mode" data-mode="manual">
-              <svg class="ui-ico ui-ico--sm">
-                <use href="#ico-hand"></use>
-              </svg>
-              <span>Manual</span>
-            </button>
-            <button type="button" class="mode-tab" id="tab-mode-explore" role="tab"
-              aria-selected="false" data-action="set-sim-mode" data-mode="explore">
-              <svg class="ui-ico ui-ico--sm">
-                <use href="#ico-wave"></use>
-              </svg>
-              <span>Osilasi</span>
-            </button>
-            <button type="button" class="mode-tab" id="tab-mode-pulse" role="tab" aria-selected="false"
-              data-action="set-sim-mode" data-mode="pulse">
-              <svg class="ui-ico ui-ico--sm">
-                <use href="#ico-bolt"></use>
-              </svg>
-              <span>Pulsa</span>
-            </button>
-            <button type="button" class="mode-tab" id="tab-mode-mission" role="tab" aria-selected="false"
-              data-action="set-sim-mode" data-mode="mission">
-              <svg class="ui-ico ui-ico--sm">
-                <use href="#ico-star"></use>
-              </svg>
-              <span>Mode Misi</span>
-            </button>
+          <div class="sim-mode-tabs" id="sim-mode-tabs" role="tablist" aria-label="Pilih Contoh Penerapan">
+            <!-- Diisi dinamis: 3 tab media saat Simulasi, atau info Mode Misi + tombol ke Simulasi -->
           </div>
 
           <div class="topbar-group">
@@ -436,15 +439,18 @@
             <canvas id="sim-canvas" aria-label="Kanvas Area Eksperimen Gelombang"></canvas>
 
             <div class="canvas-hud-top">
-              <span class="stage-status-chip" id="sim-stage-chip">
-                Simulasi Fisika Aktif • Topik 1
-              </span>
+              <div class="canvas-left-hud">
+                <!-- Strip Eksperimen Khusus per Media (sejajar rapi dengan Probe & Label, nol tumpukan!) -->
+                <div class="media-lab-strip" id="media-lab-strip" hidden></div>
+                <span class="stage-status-chip" id="sim-stage-chip">
+                  Simulasi Fisika Aktif • Topik 1
+                </span>
+              </div>
 
               <!-- Alat Kanvas Kanan Atas: Probe Data Sensor & Popover Label -->
               <div class="canvas-tools-group">
-                <button type="button" class="btn btn--cream btn--xs" id="btn-toggle-probe"
-                  data-action="toggle-probe" aria-pressed="false"
-                  title="Buka/tutup Probe Target ⊕ untuk mengukur gelombang (Pintasan: P)">
+                <button type="button" class="btn btn--cream btn--xs" id="btn-toggle-probe" data-action="toggle-probe"
+                  aria-pressed="false" title="Buka/tutup Probe Target ⊕ untuk mengukur gelombang (Pintasan: P)">
                   <svg class="ui-ico ui-ico--sm">
                     <use href="#ico-probe"></use>
                   </svg>
@@ -600,7 +606,23 @@
               </div>
             </div>
 
-            <!-- BLOK MODE MANUAL -->
+            <!-- Pemilih Sumber Getar Adaptif (2 Mode Bersih per Media) -->
+            <div class="source-mode-row" id="source-mode-row" role="tablist" aria-label="Sumber Getaran">
+              <button type="button" class="source-pill source-pill--active" id="tab-mode-manual" role="tab"
+                aria-selected="true" data-action="set-sim-mode" data-mode="manual">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-hand"></use>
+                </svg> <span id="tab-mode-manual-lbl">Manual</span>
+              </button>
+              <button type="button" class="source-pill" id="tab-mode-explore" role="tab" aria-selected="false"
+                data-action="set-sim-mode" data-mode="explore">
+                <svg class="ui-ico ui-ico--xs">
+                  <use href="#ico-wave"></use>
+                </svg> <span id="tab-mode-explore-lbl">Osilasi</span>
+              </button>
+            </div>
+
+            <!-- BLOK MODE MANUAL / AKSI TUNGGAL -->
             <div class="pulse-panel-block" id="manual-panel-block" hidden>
               <div class="mission-brief-card">
                 <div class="mission-brief-top">
@@ -608,14 +630,18 @@
                   <span class="mission-phase-pill mission-phase-pill--running" id="manual-pos-pill">y₀ = 0,00 m</span>
                 </div>
                 <p class="mission-story" id="manual-desc">
-                  Tahan &amp; goyangkan tangan karakter di kanvas pakai mouse!
+                  Tahan &amp; goyangkan tangan karakter di kanvas pakai mouse, atau kirim 1 pulsa cepat!
                 </p>
                 <div class="pulse-actions-row">
+                  <button type="button" class="btn btn--green btn--xs" id="btn-manual-quick-action"
+                    data-action="manual-quick-action">
+                    ⚡ Kirim 1 Pulsa
+                  </button>
                   <button type="button" class="btn btn--cream btn--xs" data-action="sim-reset"
                     title="Hapus gelombang &amp; tenangkan media (Pintasan: R)">
                     <svg class="ui-ico ui-ico--xs">
                       <use href="#ico-reset"></use>
-                    </svg> Tenangkan / Reset
+                    </svg> Reset
                   </button>
                 </div>
               </div>
@@ -788,23 +814,24 @@
   <!-- Template HTML (ikon SVG, latar Home, 8 modal) dimuat sinkron sebelum skrip logika -->
   <script src="js/templates/icons.js?v=hd12"></script>
   <script src="js/templates/home-bg.js"></script>
-  <script src="js/templates/modals.js?v=hd12"></script>
+  <script src="js/templates/modals.js?v=hd35"></script>
 
   <!-- Urutan muat penting: semua file berbagi satu lingkup global (tanpa modul ES agar tetap jalan saat dibuka langsung dari file) -->
   <script src="js/00-helpers.js"></script>
-  <script src="js/01-config.js"></script>
-  <script src="js/02-physics.js?v=hd13"></script>
+  <script src="js/01-config.js?v=hd27"></script>
+  <script src="js/02-physics.js?v=hd29"></script>
   <script src="js/03-storage.js"></script>
-  <script src="js/04-audio.js?v=hd8"></script>
+  <script src="js/04-audio.js?v=hd32"></script>
   <script src="js/05-assets.js?v=hd4"></script>
-  <script src="js/06-formulas.js"></script>
-  <script src="js/07-missions.js?v=hd12"></script>
+  <script src="js/06-formulas.js?v=hd27"></script>
+  <script src="js/07-missions.js?v=hd28"></script>
   <script src="js/08a-painter-scene.js"></script>
   <script src="js/08b-painter-character.js?v=hd4"></script>
-  <script src="js/08c-painter-waves.js?v=hd12"></script>
-  <script src="js/09-ui.js?v=hd13"></script>
-  <script src="js/10-renderers.js?v=hd12"></script>
-  <script src="js/11-main.js?v=hd13"></script>
+  <script src="js/08c-painter-waves.js?v=hd35"></script>
+  <script src="js/08d-painter-media.js?v=hd40"></script>
+  <script src="js/09-ui.js?v=hd37"></script>
+  <script src="js/10-renderers.js?v=hd33"></script>
+  <script src="js/11-main.js?v=hd31"></script>
 </body>
 
 </html>

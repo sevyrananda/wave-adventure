@@ -16,30 +16,30 @@ const LEVEL_DATA = {
     introDialogs: [
       {
         title: 'Halo, Petualang Sains!',
-        text: 'Selamat datang di Topik 1! Di bukit berangin ini, kita akan melakukan eksperimen Gelombang Transversal menggunakan seutas tali petualangan.',
-        tags: ['Topik 1', 'Media: Tali', 'Simulasi & Mode Misi'],
+        text: 'Selamat datang di Topik 1! Di sini kamu akan bereksperimen dengan 3 simulasi Gelombang Transversal: Tali, Riak Air Kolam, dan Senar Gitar.',
+        tags: ['🪢 Tali', '💧 Air Kolam', '🎸 Senar Gitar'],
       },
       {
         title: 'Apa itu Gelombang Transversal?',
-        text: 'Saat tanganku menggerakkan ujung tali naik dan turun, energi gelombang akan merambat ke kanan! Partikel tali hanya bergerak vertikal, tegak lurus terhadap arah rambat gelombang.',
+        text: 'Saat sumber bergetar naik dan turun, energi gelombang akan merambat ke kanan! Partikel medium (tali, air, atau senar) hanya bergerak vertikal, tegak lurus terhadap arah rambat.',
         tags: ['Getar: Naik-Turun', 'Rambat: Ke Kanan', 'Tegak Lurus (90°)'],
       },
       {
-        title: 'Eksplorasi & Tantangan Misi!',
-        text: 'Kamu bisa bereksperimen bebas di mode Eksplorasi, lalu menguji pemahamanmu pada 3 tantangan nyata di ⭐ Mode Misi. Ayo mulai!',
-        tags: ['Puncak (Crest)', 'Lembah (Trough)', '3 Misi Petualangan'],
+        title: 'Simulasi Interaktif & Mode Misi!',
+        text: 'Coba ketiga contoh nyatanya dengan rumus live yang menyala otomatis, ukur titik gelombang pakai Probe ⊕, lalu taklukkan 3 tantangan nyata (1 misi per contoh) di ⭐ Mode Misi!',
+        tags: ['3 Contoh Nyata', 'Rumus Live KaTeX', '3 Misi Tantangan'],
       },
     ],
     eduTabs: {
       how: [
-        { icon: '✋', tone: 'mint', title: 'Getar Naik-Turun', text: 'Tangan menggerakkan ujung tali ke atas & bawah.', chips: ['Arah Getar ↑↓'] },
-        { icon: '🌊', tone: 'sky', title: 'Energi Merambat', text: 'Tarikan antar bagian tali mendorong energi ke kanan.', chips: ['Arah Rambat →', 'Tegak Lurus 90°'] },
-        { icon: '🔴', tone: 'amber', title: 'Partikel Di Tempat', text: 'Titik warna hanya naik-turun, tidak ikut pindah ke kanan.', chips: ['Energi Pindah ✓', 'Materi Tetap ✓'] },
+        { icon: '✋', tone: 'mint', title: 'Getar Naik-Turun', text: 'Sumber menggetarkan medium naik-turun secara vertikal.', chips: ['Arah Getar ↑↓'] },
+        { icon: '🌊', tone: 'sky', title: 'Energi Merambat', text: 'Energi merambat horizontal tegak lurus terhadap arah getar.', chips: ['Arah Rambat →', 'Tegak Lurus 90°'] },
+        { icon: '🔴', tone: 'amber', title: 'Partikel Di Tempat', text: 'Titik tali atau perahu kertas hanya naik-turun, tidak ikut pindah.', chips: ['Energi Pindah ✓', 'Materi Tetap ✓'] },
       ],
       examples: [
-        { icon: '🪢', tone: 'amber', title: 'Tali & Lompat Tali', text: 'Ayunan tangan membentuk puncak & lembah berjalan.', chips: ['Gelombang Mekanik'] },
-        { icon: '💧', tone: 'sky', title: 'Riak Air Kolam', text: 'Batu jatuh membuat permukaan air naik-turun menyebar.', chips: ['Permukaan Air'] },
-        { icon: '🎸', tone: 'lav', title: 'Senar Gitar & Cahaya', text: 'Senar dipetik bergetar melintang; cahaya juga transversal.', chips: ['Bunyi Senar', 'Elektromagnetik'] },
+        { icon: '🪢', tone: 'amber', title: 'Tali & Lompat Tali', text: 'Hentakan naik-turun membentuk puncak & lembah yang memantul di ujung terikat/bebas.', chips: [{ tex: 'v = \\lambda f', fallback: 'v = λf' }] },
+        { icon: '💧', tone: 'sky', title: 'Riak Air Kolam', text: 'Tetesan air dari keran memicu riak menyebar; perahu naik-turun di tempat. Makin dalam, riak makin cepat.', chips: [{ tex: 'v = \\sqrt{g\\,h}', fallback: 'v = √(gh)' }] },
+        { icon: '🎸', tone: 'lav', title: 'Senar Gitar (3 Senar)', text: 'Senar terikat di kedua ujung membentuk gelombang stasioner; senar tipis bergetar lebih cepat & bernada tinggi.', chips: [{ tex: 'v = \\sqrt{\\frac{F}{\\mu}}', fallback: 'v = √(F/μ)' }, { tex: 'f_n = \\frac{n\\,v}{2L}', fallback: 'fₙ = nv/2L' }] },
       ],
       points: [
         { icon: '⚡', tone: 'amber', title: 'Energi Gelombang', text: 'Amplitudo & frekuensi besar menghasilkan energi lebih tinggi!', chips: [{ tex: 'E = \\frac{1}{2} m \\omega^2 A^2', fallback: 'E = ½ m ω² A²' }] },
@@ -49,8 +49,8 @@ const LEVEL_DATA = {
       ],
       formula: [
         { icon: '📐', tone: 'sky', title: 'Persamaan Gelombang', tex: 'y(x,t) = A\\sin(kx - \\omega t + \\varphi_0)', fallback: 'y(x,t) = A sin(kx − ωt + φ₀)', chips: [{ tex: 'v = \\lambda f', fallback: 'v = λf' }, { tex: 'T = \\frac{1}{f}', fallback: 'T = 1/f' }] },
-        { icon: '🔤', tone: 'mint', title: 'Simbol Utama', text: 'A: Amplitudo (m) • f: Frekuensi (Hz) • v: Cepat rambat (m/s)', chips: [{ tex: '\\lambda = \\frac{v}{f}', fallback: 'λ = v/f' }, 'T: Periode (s)'] },
-        { icon: '🧭', tone: 'lav', title: 'Besaran Sudut', tex: 'k = \\frac{2\\pi}{\\lambda},\\quad \\omega = 2\\pi f', fallback: 'k = 2π/λ, ω = 2πf', chips: [{ tex: 'v = \\frac{\\omega}{k}', fallback: 'v = ω/k' }] },
+        { icon: '💧', tone: 'amber', title: 'Air Kolam & Senar Gitar', tex: 'v_{\\text{air}} = \\sqrt{g\\,h},\\quad v_{\\text{senar}} = \\sqrt{\\frac{F}{\\mu}},\\quad f_n = \\frac{n\\,v}{2L}', fallback: 'v_air = √(gh), v_senar = √(F/μ), f_n = nv/2L', chips: [{ tex: 'E = \\frac{1}{2}m\\omega^2 A^2', fallback: 'E = ½mω²A²' }] },
+        { icon: '🧭', tone: 'lav', title: 'Besaran Sudut & Simbol', tex: 'k = \\frac{2\\pi}{\\lambda},\\quad \\omega = 2\\pi f,\\quad v = \\frac{\\omega}{k}', fallback: 'k = 2π/λ, ω = 2πf, v = ω/k', chips: [{ tex: '\\lambda = \\frac{v}{f}', fallback: 'λ = v/f' }, 'A (m) • f (Hz) • v (m/s)'] },
       ],
     },
   },
@@ -63,19 +63,19 @@ const LEVEL_DATA = {
       'Pada gelombang longitudinal, arah getaran pegas sejajar dengan arah perambatan gelombang sehingga membentuk rapatan dan renggangan.',
     introDialogs: [
       {
-        title: 'Lanjut ke Petualangan Pegas!',
-        text: 'Hebat! Sekarang kita tiba di Topik 2. Kali ini kita menggunakan pegas spiral (slinky) untuk menjalankan simulasi Gelombang Longitudinal secara langsung.',
-        tags: ['Topik 2', 'Media: Pegas (Slinky)', 'Simulasi & Mode Misi'],
+        title: 'Lanjut ke Gelombang Longitudinal!',
+        text: 'Hebat! Di Topik 2 ini kamu akan menjelajahi 3 simulasi Gelombang Longitudinal: Pegas (Slinky), Gelombang Bunyi di udara, dan Sonar Kapal Selam.',
+        tags: ['🌀 Pegas', '🔊 Bunyi', '🚢 Sonar'],
       },
       {
         title: 'Getar Maju-Mundur yang Sejajar',
-        text: 'Saat tanganku mendorong dan menarik ujung slinky maju-mundur, setiap lilitan hanya bergetar di sekitar posisi keseimbangannya, sementara pola gelombang merambat ke kanan!',
+        text: 'Saat sumber mendorong maju-mundur, setiap lilitan pegas atau molekul udara hanya bergetar di sekitar posisi setimbangnya, sementara pola rapatan & renggangan merambat ke kanan!',
         tags: ['Getar: Maju-Mundur', 'Rambat: Ke Kanan', 'Sejajar (Searah)'],
       },
       {
         title: 'Amati Rapatan, Renggangan & Selesaikan Misi!',
-        text: 'Lilitan yang saling mendekat membentuk Rapatan, sedangkan yang menjauh membentuk Renggangan. Coba Eksplorasi bebas maupun ⭐ Mode Misi!',
-        tags: ['Rapatan', 'Renggangan', '3 Misi Petualangan'],
+        text: 'Ganti antar 3 media simulasi kapan saja, gunakan Probe Target ⊕ untuk mengukur kerapatan lokal, lalu taklukkan ⭐ Mode Misi!',
+        tags: ['3 Simulasi Media', 'Rapatan & Renggangan', '3 Misi Petualangan'],
       },
     ],
     eduTabs: {
@@ -85,9 +85,9 @@ const LEVEL_DATA = {
         { icon: '➡️', tone: 'sky', title: 'Sejajar Arah Rambat', text: 'Pola rapatan merambat ke kanan searah dorongan tangan.', chips: ['Getar ∥ Rambat'] },
       ],
       examples: [
-        { icon: '🌀', tone: 'sky', title: 'Pegas Slinky', text: 'Dorongan di satu ujung merambat sebagai rapatan lilitan.', chips: ['Media Pegas'] },
-        { icon: '🔊', tone: 'amber', title: 'Gelombang Bunyi', text: 'Suara merapatkan & merenggangkan molekul udara ke telinga.', chips: ['Bunyi di Udara'] },
-        { icon: '🏥', tone: 'lav', title: 'USG & Gempa (P-Wave)', text: 'Ultrasonik medis & gelombang primer gempa bersifat longitudinal.', chips: ['Teknologi & Alam'] },
+        { icon: '🌀', tone: 'sky', title: 'Pegas (Slinky)', text: 'Dorongan maju-mundur merambatkan pola rapatan & renggangan sejajar arah dorongan.', chips: [{ tex: 'v = L\\sqrt{\\frac{k}{m}}', fallback: 'v = L√(k/m)' }] },
+        { icon: '🔊', tone: 'amber', title: 'Gelombang Bunyi', text: 'Speaker merapatkan molekul udara; Amplitudo mengatur kekerasan (dB) & Frekuensi mengatur tinggi nada (Hz).', chips: [{ tex: 'v_{\\text{udara}} \\approx 340\\;\\text{m/s}', fallback: 'v ≈ 340 m/s' }] },
+        { icon: '🚢', tone: 'lav', title: 'Sonar Kapal Selam', text: 'Pulsa sonar memantul dari karang bawah laut; jarak dihitung dari separuh waktu tempuh bolak-balik.', chips: [{ tex: 'd = \\frac{v \\cdot \\Delta t}{2}', fallback: 'd = v·Δt/2' }] },
       ],
       points: [
         { icon: '⚡', tone: 'amber', title: 'Energi Dorongan', text: 'Dorongan kuat (A besar) & cepat (f besar) menghasilkan energi tinggi.', chips: [{ tex: 'E = \\frac{1}{2} m \\omega^2 A^2', fallback: 'E ∝ A² · f²' }] },
@@ -96,13 +96,107 @@ const LEVEL_DATA = {
         { icon: '🔴', tone: 'mint', title: 'Lilitan Tetap Di Tempat', text: 'Tiap lilitan hanya bergeser maju-mundur di sekitar titik keseimbangan.', chips: [{ tex: 'x_i(t) = x_{0i} + \\xi', fallback: 'xᵢ = x₀ᵢ + ξ' }] },
       ],
       formula: [
-        { icon: '📐', tone: 'sky', title: 'Posisi Lilitan', tex: '\\xi(x,t) = A\\sin(kx - \\omega t + \\varphi_0)', fallback: 'ξ(x,t) = A sin(kx − ωt + φ₀)', chips: [{ tex: 'x_i(t) = x_{0i} + \\xi(x_{0i},t)', fallback: 'xᵢ(t) = x₀ᵢ + ξ' }] },
-        { icon: '🔤', tone: 'mint', title: 'Simbol Utama', text: 'ξ: Simpangan horizontal • Δx₀: Jarak normal antar lilitan', chips: [{ tex: '\\lambda = \\frac{v}{f}', fallback: 'λ = v/f' }, { tex: 'T = \\frac{1}{f}', fallback: 'T = 1/f' }] },
-        { icon: '🧭', tone: 'lav', title: 'Besaran Sudut', tex: 'k = \\frac{2\\pi}{\\lambda},\\quad \\omega = 2\\pi f', fallback: 'k = 2π/λ, ω = 2πf', chips: [{ tex: 'v = \\frac{\\omega}{k}', fallback: 'v = ω/k' }, { tex: 'A \\cdot k < 1', fallback: 'A·k < 1' }] },
+        { icon: '📐', tone: 'sky', title: 'Posisi Lilitan & Partikel', tex: '\\xi(x,t) = A\\sin(kx - \\omega t + \\varphi_0)', fallback: 'ξ(x,t) = A sin(kx − ωt + φ₀)', chips: [{ tex: 'x_i(t) = x_{0i} + \\xi(x_{0i},t)', fallback: 'xᵢ(t) = x₀ᵢ + ξ' }] },
+        { icon: '🚢', tone: 'amber', title: 'Bunyi & Sonar', tex: 'd = \\frac{v \\cdot \\Delta t}{2},\\quad \\Delta t = \\frac{2d}{v},\\quad v_{\\text{udara}} \\approx 340\\;\\text{m/s}', fallback: 'd = v·Δt/2, Δt = 2d/v, v_udara ≈ 340 m/s', chips: [{ tex: 'v = \\lambda f', fallback: 'v = λf' }, { tex: 'T = \\frac{1}{f}', fallback: 'T = 1/f' }] },
+        { icon: '🧭', tone: 'lav', title: 'Besaran Sudut', tex: 'k = \\frac{2\\pi}{\\lambda},\\quad \\omega = 2\\pi f,\\quad v = \\frac{\\omega}{k}', fallback: 'k = 2π/λ, ω = 2πf, v = ω/k', chips: [{ tex: '\\lambda = \\frac{v}{f}', fallback: 'λ = v/f' }, { tex: 'A \\cdot k < 1', fallback: 'A·k < 1' }] },
       ],
     },
   },
 };
+
+const MEDIA_CONFIG = {
+  1: [
+    {
+      id: 'rope',
+      icon: '🪢',
+      label: 'Tali',
+      fullTitle: 'Tali Petualangan',
+      manualPrompt: '✋ Tahan & goyangkan tangan karakter NAIK–TURUN pakai mouse!',
+      manualTitle: 'Gerakkan Tali Manual',
+      manualDesc: 'Tahan & goyangkan tangan karakter naik-turun pakai mouse!',
+      pulseTitle: 'Pulsa Tunggal Tali',
+      pulseDesc: 'Satu klik = satu hentakan tunggal ke kanan.',
+      pulseBtn: 'Kirim Pulsa',
+      pulsePrompt: '⚡ Klik KIRIM PULSA untuk mengirim satu getaran tali',
+    },
+    {
+      id: 'water',
+      icon: '💧',
+      label: 'Air Kolam',
+      fullTitle: 'Riak Air Kolam',
+      manualPrompt: '🚰 Klik keran / tombol Teteskan Air (atau klik kolam) untuk membuat riak!',
+      manualTitle: 'Keran Air Menetes',
+      manualDesc: 'Klik keran air di kiri atas atau tekan tombol di bawah untuk meneteskan air ke kolam!',
+      pulseTitle: 'Tetesan Riak Air',
+      pulseDesc: 'Satu tetes = satu riak permukaan air menyebar menuju perahu kertas.',
+      pulseBtn: 'Teteskan Air',
+      pulsePrompt: '💧 Klik TETESKAN AIR untuk memicu riak air kolam',
+    },
+    {
+      id: 'guitar',
+      icon: '🎸',
+      label: 'Senar Gitar',
+      fullTitle: 'Senar Gitar Akustik',
+      manualPrompt: '🎸 Klik atau tarik salah satu dari 3 senar (Bas/Sedang/Tipis) di tengah untuk memetik!',
+      manualTitle: 'Petik 3 Senar Gitar',
+      manualDesc: 'Klik/tarik senar Bas, Sedang, atau Tipis langsung di tengah badan gitar lalu lepaskan!',
+      pulseTitle: 'Petikan Tunggal Senar',
+      pulseDesc: 'Satu klik = satu petikan gelombang stasioner di antara kedua ujung terikat.',
+      pulseBtn: 'Petik Senar',
+      pulsePrompt: '🎸 Klik PETIK SENAR untuk melihat getaran senar gitar',
+    },
+  ],
+  2: [
+    {
+      id: 'slinky',
+      icon: '🌀',
+      label: 'Pegas',
+      fullTitle: 'Pegas (Slinky)',
+      manualPrompt: '✋ Tahan & goyangkan tangan karakter MAJU–MUNDUR pakai mouse!',
+      manualTitle: 'Dorong Pegas Manual',
+      manualDesc: 'Tahan & goyangkan tangan karakter maju-mundur pakai mouse!',
+      pulseTitle: 'Pulsa Rapatan Slinky',
+      pulseDesc: 'Satu klik = satu dorongan rapatan ke kanan.',
+      pulseBtn: 'Dorong Pulsa',
+      pulsePrompt: '⚡ Klik DORONG PULSA untuk mengirim satu rapatan slinky',
+    },
+    {
+      id: 'sound',
+      icon: '🔊',
+      label: 'Bunyi',
+      fullTitle: 'Gelombang Bunyi (Udara)',
+      manualPrompt: '✋ Tahan & gerakkan membran speaker MAJU–MUNDUR pakai mouse!',
+      manualTitle: 'Getarkan Speaker Manual',
+      manualDesc: 'Tahan & dorong membran speaker di kiri maju-mundur!',
+      pulseTitle: 'Dentuman Bunyi Tunggal',
+      pulseDesc: 'Satu klik = satu gelombang rapatan molekul udara ke kanan.',
+      pulseBtn: 'Kirim Bunyi',
+      pulsePrompt: '⚡ Klik KIRIM BUNYI untuk memancarkan satu pulsa suara',
+    },
+    {
+      id: 'ultrasonic',
+      icon: '🚢',
+      label: 'Sonar',
+      fullTitle: 'Sonar Kapal Selam',
+      manualPrompt: '📡 Klik "Pancarkan Sonar" atau geser objek karang bawah laut di kanan!',
+      manualTitle: 'Sonar Kapal Selam',
+      manualDesc: 'Geser karang bawah laut lalu pancarkan pulsa sonar untuk mengukur jaraknya!',
+      pulseTitle: 'Pulsa Sonar Bawah Laut',
+      pulseDesc: 'Satu klik = satu pulsa sonar merambat & memantul dari karang bawah laut.',
+      pulseBtn: 'Pancarkan Sonar',
+      pulsePrompt: '📡 Klik PANCARKAN SONAR untuk melihat pantulan gema bawah laut',
+    },
+  ],
+};
+
+function getCurrentMediaMeta() {
+  const list = MEDIA_CONFIG[appState.activeLevel] || MEDIA_CONFIG[1];
+  let id = appState.mediaType?.[appState.activeLevel] || list[0].id;
+  if (appState.simMode === 'mission' && typeof getCurrentMission === 'function') {
+    id = getCurrentMission()?.mediaId || list[0].id;
+  }
+  return list.find((m) => m.id === id) || list[0];
+}
 
 /* ------------------------------------------------------------------------
    1B. DATA MODE MISI (3 MISI LEVEL 1 + 3 MISI LEVEL 2)
@@ -112,8 +206,9 @@ const MISSIONS_DATA = {
     {
       index: 0,
       id: 'l1-m1',
-      shortName: 'Misi 1',
-      title: 'Misi 1 – Bunyikan Lonceng',
+      mediaId: 'rope',
+      shortName: '🪢 Misi 1',
+      title: 'Misi 1 (Tali) – Bunyikan Lonceng',
       story: 'Di ujung jembatan terdapat lonceng petualangan. Kirim gelombang melalui tali agar lonceng aktif!',
       objective: `Buat puncak tali menyentuh pemukul lonceng (${tex('y \\ge 1{,}4\\;\\text{m}', 'y ≥ 1,4 m')}) di jarak ${tex('d = 5{,}0\\;\\text{m}', 'd = 5,0 m')} dan membunyikannya minimal 2 kali.`,
       targetText: `Target: ${tex('d = 5{,}0\\;\\text{m}', 'd = 5,0 m')} • Tinggi ${tex('y \\ge 1{,}4\\;\\text{m}', 'y ≥ 1,4 m')} • Min. 2 dentingan`,
@@ -129,9 +224,10 @@ const MISSIONS_DATA = {
     {
       index: 1,
       id: 'l1-m2',
-      shortName: 'Misi 2',
-      title: 'Misi 2 – Tiba Tepat Waktu',
-      story: 'Pos penjaga di seberang jembatan menunggu sinyal gelombang tepat dalam 2,00 detik!',
+      mediaId: 'water',
+      shortName: '💧 Misi 2',
+      title: 'Misi 2 (Air Kolam) – Riak Tepat Waktu',
+      story: 'Perahu kertas di kolam menunggu sinyal riak air di jarak 5,0 m. Atur cepat rambat (v) agar riak tiba tepat dalam 2,00 detik!',
       objective: `Atur cepat rambat (${tex('v', 'v')}) agar ujung depan gelombang tiba di jarak ${tex('d = 5{,}0\\;\\text{m}', 'd = 5,0 m')} tepat pada ${tex('t = 2{,}00\\;\\text{s}', 't = 2,00 s')}.`,
       targetText: `Target: ${tex('d = 5{,}0\\;\\text{m}', 'd = 5,0 m')} • ${tex('t = 2{,}00\\;\\text{s}', 't = 2,00 s')} (${tex('t = \\frac{d}{v}', 't = d / v')})`,
       hint: `<ul><li><strong>Rumus:</strong> ${tex('t = \\frac{d}{v} \\Rightarrow v = \\frac{d}{t}', 't = d / v → v = d / t')}.</li><li><strong>Hitung:</strong> ${tex('v = \\frac{5{,}0}{2{,}00} = 2{,}5\\;\\text{m/s}', 'v = 5,0 / 2,00 = 2,5 m/s')}.</li><li><em>Catatan:</em> Frekuensi (${tex('f', 'f')}) tidak mengubah waktu tiba gelombang!</li></ul>`,
@@ -145,9 +241,10 @@ const MISSIONS_DATA = {
     {
       index: 2,
       id: 'l1-m3',
-      shortName: 'Misi 3',
-      title: 'Misi 3 – Panjang Gelombang Tepat',
-      story: 'Dua pilar pengukur di atas jembatan berjarak tepat 2,00 m. Atur gelombang agar jarak antar puncaknya pas!',
+      mediaId: 'guitar',
+      shortName: '🎸 Misi 3',
+      title: 'Misi 3 (Senar Gitar) – Setel λ Tepat',
+      story: 'Dua penanda fret pada senar gitar berjarak tepat 2,00 m. Atur v dan f agar jarak antar puncak gelombangnya pas!',
       objective: `Atur cepat rambat (${tex('v', 'v')}) dan frekuensi (${tex('f', 'f')}) agar panjang gelombang ${tex('\\lambda = \\frac{v}{f} = 2{,}00\\;\\text{m}', 'λ = v / f = 2,00 m')}.`,
       targetText: `Target: ${tex('\\lambda = \\frac{v}{f} = 2{,}00\\;\\text{m}', 'λ = v / f = 2,00 m')}`,
       hint: `<ul><li><strong>Rumus:</strong> ${tex('\\lambda = \\frac{v}{f}', 'λ = v / f')}. Kita butuh hasil bagi ${tex('\\frac{v}{f} = 2{,}00\\;\\text{m}', 'v / f = 2,00 m')}.</li><li><strong>Contoh pasangan pas:</strong> ${tex('v = 2{,}0\\;\\text{m/s}', 'v = 2,0 m/s')} &amp; ${tex('f = 1{,}0\\;\\text{Hz}', 'f = 1,0 Hz')}, atau ${tex('v = 3{,}0\\;\\text{m/s}', 'v = 3,0 m/s')} &amp; ${tex('f = 1{,}5\\;\\text{Hz}', 'f = 1,5 Hz')}.</li><li>Pantau nilai ${tex('\\lambda', 'λ')} di kartu atas kanan saat menggeser slider!</li></ul>`,
@@ -164,8 +261,9 @@ const MISSIONS_DATA = {
     {
       index: 0,
       id: 'l2-m1',
-      shortName: 'Misi 1',
-      title: 'Misi 1 – Kirim Rapatan',
+      mediaId: 'slinky',
+      shortName: '🌀 Misi 1',
+      title: 'Misi 1 (Pegas) – Kirim Rapatan',
       story: 'Sensor tekanan di ujung lintasan hanya aktif jika menerima rapatan slinky yang cukup kuat!',
       objective: `Dorong slinky agar rapatan merambat ke ${tex('d = 5{,}0\\;\\text{m}', 'd = 5,0 m')} dan memadatkan jarak lilitan hingga ${tex('\\frac{\\Delta x}{\\Delta x_0} \\le 68\\%', 'Δx/Δx₀ ≤ 68%')}.`,
       targetText: `Target: ${tex('d = 5{,}0\\;\\text{m}', 'd = 5,0 m')} • Kepadatan ${tex('\\frac{\\Delta x}{\\Delta x_0} \\le 68\\%', 'Δx/Δx₀ ≤ 68%')}`,
@@ -180,9 +278,10 @@ const MISSIONS_DATA = {
     {
       index: 1,
       id: 'l2-m2',
-      shortName: 'Misi 2',
-      title: 'Misi 2 – Atur Ritme Pegas',
-      story: 'Metronom laboratorium membutuhkan getaran slinky dengan ritme periode tepat 0,80 detik!',
+      mediaId: 'sound',
+      shortName: '🔊 Misi 2',
+      title: 'Misi 2 (Bunyi) – Atur Ritme Nada',
+      story: 'Mikrofon akustik membutuhkan getaran gelombang bunyi di udara dengan periode tepat 0,80 detik!',
       objective: `Atur frekuensi dorongan (${tex('f', 'f')}) agar periode getaran pegas ${tex('T = \\frac{1}{f} = 0{,}80\\;\\text{s}', 'T = 1 / f = 0,80 s')}.`,
       targetText: `Target: ${tex('T = \\frac{1}{f} = 0{,}80\\;\\text{s}', 'T = 1 / f = 0,80 s')}`,
       hint: `<ul><li><strong>Rumus:</strong> ${tex('T = \\frac{1}{f} \\Rightarrow f = \\frac{1}{T}', 'T = 1 / f → f = 1 / T')}.</li><li><strong>Hitung:</strong> ${tex('f = \\frac{1}{0{,}80} = 1{,}25\\;\\text{Hz}', 'f = 1 / 0,80 = 1,25 Hz')}.</li><li>Geser slider <strong>Frekuensi (${tex('f', 'f')})</strong> hingga angka Periode (${tex('T', 'T')}) di atas menunjukkan 0,80 s!</li></ul>`,
@@ -197,9 +296,10 @@ const MISSIONS_DATA = {
     {
       index: 2,
       id: 'l2-m3',
-      shortName: 'Misi 3',
-      title: 'Misi 3 – Atur Jarak Rapatan',
-      story: 'Dua gerbang sensor rapatan dipasang berjarak 2,50 m. Atur pegas agar jarak antar rapatan pas!',
+      mediaId: 'ultrasonic',
+      shortName: '🚢 Misi 3',
+      title: 'Misi 3 (Sonar) – Jarak Rapatan Sonar',
+      story: 'Dua gerbang sensor sonar bawah laut berjarak 2,50 m. Atur gelombang agar jarak antar rapatannya pas!',
       objective: `Atur cepat rambat (${tex('v', 'v')}) dan frekuensi (${tex('f', 'f')}) agar jarak antar pusat rapatan ${tex('\\lambda = \\frac{v}{f} = 2{,}50\\;\\text{m}', 'λ = v / f = 2,50 m')}.`,
       targetText: `Target: ${tex('\\lambda = \\frac{v}{f} = 2{,}50\\;\\text{m}', 'λ = v / f = 2,50 m')}`,
       hint: `<ul><li><strong>Rumus:</strong> Jarak antar pusat rapatan adalah ${tex('\\lambda = \\frac{v}{f}', 'λ = v / f')}.</li><li><strong>Contoh pasangan pas (2,50 m):</strong> ${tex('v = 2{,}5\\;\\text{m/s}', 'v = 2,5 m/s')} &amp; ${tex('f = 1{,}0\\;\\text{Hz}', 'f = 1,0 Hz')}, atau ${tex('v = 5{,}0\\;\\text{m/s}', 'v = 5,0 m/s')} &amp; ${tex('f = 2{,}0\\;\\text{Hz}', 'f = 2,0 Hz')}.</li><li>Cocokkan angka ${tex('\\lambda', 'λ')} di kotak readout atas kanan sampai 2,50 m!</li></ul>`,

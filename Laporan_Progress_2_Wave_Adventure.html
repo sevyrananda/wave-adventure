@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laporan Progress 2 – WAVE ADVENTURE</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, { delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}] });"></script>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 16mm 18mm 16mm;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    body {
+      margin: 0;
+      padding: 24px 0 40px;
+      background: #e2e8f0;
+      font-family: "Segoe UI", Calibri, Arial, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.5;
+      color: #1e293b;
+    }
+    .page-sheet {
+      width: 210mm;
+      margin: 0 auto;
+      padding: 18mm 18mm 20mm;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+      border-radius: 6px;
+    }
+    .print-bar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 99;
+      display: flex;
+      gap: 8px;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+    }
+    .print-btn {
+      background: #1e3a5f;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .print-btn:hover {
+      background: #2563eb;
+    }
+    .header-banner {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .header-banner h1 {
+      margin: 0 0 4px 0;
+      font-size: 17pt;
+      letter-spacing: 0.3px;
+    }
+    .header-banner p {
+      margin: 0;
+      font-size: 10.5pt;
+      color: #dbeafe;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 10pt;
+    }
+    .meta-table td {
+      padding: 5px 9px;
+      border: 1px solid #cbd5e1;
+    }
+    .meta-table td.lbl {
+      width: 26%;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    h2 {
+      font-size: 12.5pt;
+      color: #1e3a5f;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 3px;
+      margin: 16px 0 8px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 10.8pt;
+      color: #0f4c81;
+      margin: 10px 0 5px;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 0 0 7px 0;
+      text-align: justify;
+    }
+    ul {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 9.5pt;
+      page-break-inside: auto;
+    }
+    table.data-table tr {
+      page-break-inside: avoid;
+    }
+    table.data-table th {
+      background: #1e3a5f;
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid #1e3a5f;
+    }
+    table.data-table td {
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .callout {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 9px 12px;
+      margin: 8px 0 12px 0;
+      font-size: 10pt;
+      border-radius: 0 6px 6px 0;
+    }
+    .badge-done {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      padding: 1px 7px;
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      font-size: 8.5pt;
+    }
+    code {
+      font-family: Consolas, monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 9pt;
+      color: #64748b;
+      text-align: right;
+    }
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .page-sheet {
+        width: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .print-bar {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="print-bar">
+  <button type="button" class="print-btn" onclick="window.print()">🖨️ Simpan sebagai PDF (A4)</button>
+</div>
+
+<main class="page-sheet">
+  <div class="header-banner">
+    <h1>LAPORAN PROGRESS 2 – WAVE ADVENTURE</h1>
+    <p>Aplikasi Media Pembelajaran Interaktif Fisika Dasar: Gelombang Transversal &amp; Longitudinal</p>
+  </div>
+
+  <table class="meta-table">
+    <tr>
+      <td class="lbl">Nama Aplikasi</td>
+      <td><strong>WAVE ADVENTURE – Petualangan Dunia Gelombang</strong> (v1.3)</td>
+    </tr>
+    <tr>
+      <td class="lbl">Penyusun</td>
+      <td><strong>Sevyra Nanda Octavianti</strong> (NIM: F11202600253)</td>
+    </tr>
+    <tr>
+      <td class="lbl">Mata Kuliah / Topik</td>
+      <td>Fisika Dasar – Gelombang Mekanik (Gelombang Transversal &amp; Gelombang Longitudinal)</td>
+    </tr>
+    <tr>
+      <td class="lbl">Tahap Laporan</td>
+      <td><strong>Progress 2</strong> (Penambahan 2 Contoh Nyata per Materi, Rumus Live KaTeX, &amp; Misi Lintas Media)</td>
+    </tr>
+    <tr>
+      <td class="lbl">Teknologi</td>
+      <td>HTML5, CSS3, Vanilla JavaScript, Canvas 2D (60 FPS), Inline SVG, Web Audio API, &amp; KaTeX</td>
+    </tr>
+  </table>
+
+  <h2>1. Ringkasan Eksekutif Progress 2</h2>
+  <p>
+    Pada <strong>Progress 1</strong> (commit sebelumnya), aplikasi <em>Wave Adventure</em> telah membangun 4 scene utama
+    (Home, Pilih Jenis Gelombang, Pengenalan, dan Simulasi) dengan masing-masing 1 contoh dasar
+    (<strong>Tali</strong> untuk Gelombang Transversal dan <strong>Pegas/Slinky</strong> untuk Gelombang Longitudinal),
+    alat ukur <em>Probe Target</em>, serta 6 misi fisika.
+  </p>
+  <p>
+    Pada <strong>Progress 2</strong> ini, aplikasi dikembangkan agar benar-benar
+    <strong>menghubungkan konsep fisika dengan ilustrasi dan animasi edukasi penerapan nyata</strong>
+    secara akurat. Setiap topik kini dilengkapi <strong>2 contoh penerapan nyata tambahan</strong> (total
+    <strong>6 simulasi penerapan nyata</strong>), <strong>Kartu Rumus Live &amp; Efek Langsung (KaTeX)</strong>,
+    <strong>Mode Misi lintas 6 contoh nyata</strong>, navigasi bersih tanpa tumpukan tab, serta peningkatan kualitas visual dan audio.
+  </p>
+
+  <div class="callout">
+    <strong>Fokus Utama Progress 2:</strong> Memastikan setiap animasi, interaksi pengguna, dan perubahan parameter
+    ($A, f, v, h, \mu, d$) tersinkronisasi langsung dengan persamaan fisika nyata dalam notasi matematika <strong>KaTeX</strong>.
+  </div>
+
+  <h2>2. Perbandingan Capaian Progress 1 vs Progress 2</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:22%;">Aspek</th>
+        <th style="width:35%;">Progress 1 (Baseline)</th>
+        <th style="width:43%;">Progress 2 (Pembaruan Saat Ini)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Contoh Penerapan Nyata</strong></td>
+        <td>1 contoh per topik (Tali &amp; Pegas Slinky).</td>
+        <td><strong>3 contoh nyata per topik (Total 6):</strong><br/>
+          • Transversal: <strong>Tali, Air Kolam, Senar Gitar</strong>.<br/>
+          • Longitudinal: <strong>Pegas, Gelombang Bunyi, Sonar</strong>.</td>
+      </tr>
+      <tr>
+        <td><strong>Navigasi &amp; Kontrol Sumber</strong></td>
+        <td>Mode Misi &amp; 3 kontrol (Manual, Osilasi, Pulsa) menumpuk di area simulasi.</td>
+        <td><strong>Pemisahan bersih di Scene 2</strong> (<em>Simulasi 3 Contoh</em> vs <em>Mode Misi</em>). Topbar simulasi hanya memuat 3 tab contoh nyata; panel kanan memakai <strong>2 mode adaptif</strong> per media.</td>
+      </tr>
+      <tr>
+        <td><strong>Keterhubungan Rumus Fisika</strong></td>
+        <td>Rumus hanya tampil saat membuka Modal Rumus.</td>
+        <td>Ditambahkan <strong>Kartu Rumus Live &amp; Efek Langsung (KaTeX)</strong> di panel simulasi: variabel langsung menyala kuning + penjelasan sebab-akibat setiap slider/tombol diubah.</td>
+      </tr>
+      <tr>
+        <td><strong>Mode Misi (6 Misi)</strong></td>
+        <td>Seluruh misi hanya memakai latar Tali (Topik 1) dan Pegas (Topik 2).</td>
+        <td><strong>6 Misi Lintas 6 Contoh Nyata:</strong> Misi 1–3 Topik 1 memakai Tali, Air Kolam, &amp; Senar Gitar; Misi 1–3 Topik 2 memakai Pegas, Bunyi, &amp; Sonar.</td>
+      </tr>
+      <tr>
+        <td><strong>Home, Scene 2 &amp; Intro</strong></td>
+        <td>Preview kartu &amp; intro masih terfokus pada Tali &amp; Pegas.</td>
+        <td>Home merangkum 6 penerapan nyata; Scene 2 memiliki <strong>preview animasi 3 contoh yang bergantian otomatis &amp; dapat diklik</strong> (1:1 DPR tajam); Intro 3 langkah menganimasikan semua contoh nyata.</td>
+      </tr>
+      <tr>
+        <td><strong>Probe Target ($\oplus$) &amp; Audio</strong></td>
+        <td>Probe hanya membaca Tali &amp; Pegas; audio bunyi masih terbatas.</td>
+        <td><strong>Probe Target $\oplus$</strong> sinkron penuh ke 6 media &amp; 6 misi; audio bunyi dilengkapi <em>bass boost</em> (tanpa klik tombol mengganggu) &amp; petikan gitar dinamis mengikuti $A, f, v, n$.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Detail 4 Simulasi Penerapan Nyata Tambahan &amp; Kesesuaian Fisika</h2>
+
+  <h3>A. Tambahan Topik 1 – Gelombang Transversal</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:20%;">Contoh Nyata</th>
+        <th style="width:45%;">Ilustrasi Edukasi &amp; Interaksi</th>
+        <th style="width:35%;">Konsep &amp; Rumus Fisika (KaTeX)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Riak Air Kolam</strong><br/>(Tambahan 1)</td>
+        <td>
+          • Visual kolam taman alami dengan tepi batu kali, alang-alang, teratai, ikan koi, &amp; <strong>perahu kertas</strong>.<br/>
+          • <strong>Keran air pendek</strong> di tepi kiri kolam dengan 2 mode: <em>1 Tetes</em> (tetesan tunggal memicu cekungan &amp; riak) dan <em>Aliran Deras</em> (pancuran kontinu menghasilkan kereta gelombang).<br/>
+          • Pilihan kedalaman <strong>Dangkal / Sedang / Dalam</strong> yang mengubah visual dasar kolam sekaligus kecepatan &amp; lebar riak.
+        </td>
+        <td>
+          • $v = \sqrt{g\,h}$ dan $\lambda = \frac{v}{f}$ (panjang gelombang ditentukan oleh cepat rambat medium &amp; frekuensi sumber).<br/>
+          • <strong>Pengaruh interaksi:</strong> menaikkan <strong>Frekuensi ($f$)</strong> membuat riak lebih rapat ($\lambda \downarrow$); memilih kolam lebih dalam ($h \uparrow$) menaikkan cepat rambat ($v \uparrow$) sehingga pada $f$ tetap jarak antar riak ikut melebar ($\lambda \uparrow$); perahu hanya naik-turun di tempat (energi berpindah, air tetap).<br/>
+          • <strong>Penerapan nyata:</strong> rambatan riak kolam/danau, pelampung penanda di air, serta perubahan kecepatan ombak dari laut dalam ke pantai dangkal.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>2. Senar Gitar (3 Senar)</strong><br/>(Tambahan 2)</td>
+        <td>
+          • 3 senar interaktif berbeda ketebalan: <strong>Bas (Tebal), Sedang, &amp; Tipis</strong> yang dapat diklik/tarik langsung di tengah.<br/>
+          • Kedua ujung (<em>bridge</em> &amp; <em>nut</em>) terkunci mati sebagai simpul (opsi <em>Ujung Bebas</em> otomatis disembunyikan).<br/>
+          • Selubung blur getaran senar + not musik ($\sharp$/♪) + audio petikan dinamis mengikuti $A, f, v,$ &amp; harmonik $n$.
+        </td>
+        <td>
+          • <strong>Hukum Melde:</strong> $v = \sqrt{\frac{F}{\mu}}$ dan <strong>Gelombang Stasioner:</strong> $y(x,t) = A\sin\!\left(\frac{n\pi x}{L}\right)\cos(\omega t)$, $f_n = \frac{n\,v}{2L}$.<br/>
+          • <strong>Pengaruh interaksi:</strong> memilih senar <em>Bas (tebal) &rarr; Sedang &rarr; Tipis</em> memperkecil massa jenis linear ($\mu \downarrow$), sehingga $v$ meningkat &amp; nada $f_1$ makin tinggi; mengubah harmonik ($n$) melipatgandakan frekuensi &amp; jumlah perut.<br/>
+          • <strong>Penerapan nyata:</strong> alat musik dawai (gitar, biola, piano), penyeteman tegangan senar (<em>tuning</em>), &amp; perbedaan ketebalan senar bas–treble.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>B. Tambahan Topik 2 – Gelombang Longitudinal</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:20%;">Contoh Nyata</th>
+        <th style="width:45%;">Ilustrasi Edukasi &amp; Interaksi</th>
+        <th style="width:35%;">Konsep &amp; Rumus Fisika (KaTeX)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>3. Gelombang Bunyi</strong><br/>(Tambahan 1)</td>
+        <td>
+          • <strong>Speaker diam</strong> di kiri (hanya membran pusat bergetar halus) memancarkan <strong>busur tekanan bunyi melengkung</strong> (Rapatan oranye &amp; Renggangan biru) ke <strong>Pendengar + Meter dB</strong>.<br/>
+          • 1 baris molekul udara bersih di tengah + <strong>Grafik Tekanan Bunyi ($\Delta P$) real-time</strong>.<br/>
+          • Uji nada singkat 0,65s (<strong>Bass / Sedang / Tinggi / Dengar</strong>) dengan <em>bass boost</em> agar jelas di speaker laptop.
+        </td>
+        <td>
+          • $\xi(x,t) = A\sin(kx - \omega t)$ dan $v_{\text{udara}} = \lambda f \approx 340\;\text{m/s}$ (skala <em>slow-motion</em>).<br/>
+          • <strong>Pengaruh interaksi:</strong> menaikkan <strong>Amplitudo ($A$)</strong> memperbesar tekanan rapatan &amp; kekerasan bunyi (dB); menaikkan <strong>Frekuensi ($f$)</strong> membuat nada makin tinggi (Hz) &amp; jarak antar busur rapatan ($\lambda = v/f$) makin rapat.<br/>
+          • <strong>Penerapan nyata:</strong> sistem pengeras suara (speaker), rambatan suara percakapan ke telinga manusia, &amp; alat ukur tingkat kebisingan (<em>sound level meter</em> dB).
+        </td>
+      </tr>
+      <tr>
+        <td><strong>4. Sonar Kapal Selam</strong><br/>(Tambahan 2)</td>
+        <td>
+          • Kapal selam kuning bawah laut + gelembung udara + <strong>karang bawah laut yang dapat digeser</strong> ($1{,}8\text{ m} - 6{,}0\text{ m}$).<br/>
+          • 1 klik <em>Pancarkan Sonar</em> mengirim pulsa toska yang memantul tepat di karang menjadi gema kuning emas, dilengkapi <strong>Monitor Osiloskop Mini (Tx $\rightarrow$ Rx)</strong>.
+        </td>
+        <td>
+          • $d = \frac{v \cdot \Delta t}{2}$ dan $\Delta t = \frac{2d}{v}$ (skala nyata $v_{\text{air}} \approx 1500\;\text{m/s}$).<br/>
+          • <strong>Pengaruh interaksi:</strong> menggeser karang makin jauh ($d \uparrow$) memperpanjang waktu gema bolak-balik ($\Delta t \uparrow$) &amp; menggeser puncak <em>Rx</em> pada osiloskop ke kanan; dibagi 2 karena pulsa menempuh jarak pergi–pulang $2d$.<br/>
+          • <strong>Penerapan nyata:</strong> navigasi kapal selam mendeteksi karang/rintangan bawah laut, pemetaan kedalaman dasar laut (<em>echosounder</em>/batimetri), &amp; deteksi gerombolan ikan.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>4. Penyempurnaan Fitur Edukasi, UI/UX, &amp; Validitas Fisika</h2>
+  <ul>
+    <li><strong>Kartu Rumus Live &amp; Efek Langsung (KaTeX):</strong> Seluruh rumus (termasuk Air Kolam, Hukum Melde Senar Gitar, Bunyi, &amp; Sonar) dirender dengan KaTeX. Setiap slider atau tombol lab diubah, variabel terkait langsung menyala kuning disertai penjelasan sebab-akibat dan panduan <em>"Coba Amati!"</em>.</li>
+    <li><strong>Modal Rumus Dinamis (KaTeX):</strong> Judul, persamaan utama, substitusi angka, serta <em>Catatan Fisika</em> otomatis menyesuaikan contoh nyata aktif dengan tata letak padat tanpa scroll berlebihan.</li>
+    <li><strong>Mode Misi Lintas 6 Contoh Nyata:</strong> Setiap misi berpasangan dengan 1 contoh nyata (Topik 1: Tali, Air Kolam, Senar Gitar; Topik 2: Pegas, Bunyi, Sonar) lengkap dengan skor 1–3★, petunjuk, dan analisis kesalahan.</li>
+    <li><strong>Penghalusan Muka Gelombang Tali:</strong> Zona transisi ujung depan gelombang tali (<em>ramp</em>) disesuaikan proporsional ($\approx 0{,}38\,\lambda$) agar awal hentakan melengkung halus tanpa tekukan tajam.</li>
+    <li><strong>Sinkronisasi Dokumentasi &amp; Modal:</strong> Seluruh modal (<em>Cara Bermain, Tentang, Suara, Bandingkan, Buku Materi</em>), <code>PRD.md</code> (v1.3), dan <code>README.md</code> telah disinkronkan 100%.</li>
+  </ul>
+
+  <h2>5. Ringkasan Modul yang Diperbarui (Siap Commit Progress 2)</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width:28%;">Berkas / Modul</th>
+        <th style="width:58%;">Ringkasan Perubahan Utama</th>
+        <th style="width:14%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>index.html</code></td>
+        <td>Pembaruan Home (6 penerapan nyata), Scene 2 (2 tombol utama + chip preview interaktif), Topbar 3 media bersih, dan kontrol 2 mode adaptif.</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+      <tr>
+        <td><code>js/08d-painter-media.js</code></td>
+        <td>Implementasi penuh 4 simulasi nyata (Air Kolam berkeran, Gitar 3 Senar, Bunyi berbusur + grafik $\Delta P$, Sonar + osiloskop Tx→Rx) &amp; sinkronisasi Probe $\oplus$ + Mode Misi.</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+      <tr>
+        <td><code>js/01-config.js</code>, <code>06-formulas.js</code>, <code>07-missions.js</code></td>
+        <td>Data 6 media nyata, 6 misi lintas media, rumus KaTeX dinamis per media, dan kontrol sumber adaptif 2 mode.</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+      <tr>
+        <td><code>js/02-physics.js</code>, <code>js/04-audio.js</code></td>
+        <td>Penghalusan muka gelombang tali, injeksi 1 pulsa manual, bass boost audio bunyi, &amp; audio petikan gitar dinamis ($A, f, v, n$).</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+      <tr>
+        <td><code>js/08c-painter-waves.js</code>, <code>09-ui.js</code>, <code>10-renderers.js</code>, <code>11-main.js</code></td>
+        <td>Preview live 3 contoh Scene 2 (1:1 DPR), Intro 3 langkah lintas media, Kartu Rumus Live KaTeX, &amp; interaksi klik/drag khusus tiap media.</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+      <tr>
+        <td><code>css/01-scenes.css</code>, <code>02-simulation.css</code>, <code>03-modals.css</code>, <code>05-redesigns.css</code></td>
+        <td>Perapian Home (zero overlap), Scene 2 (zero scroll), Scene 3 (visual-novel), Kartu Rumus Live, &amp; Modal Rumus KaTeX.</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+      <tr>
+        <td><code>js/templates/modals.js</code>, <code>PRD.md</code>, <code>README.md</code></td>
+        <td>Sinkronisasi penuh modal <em>Cara Bermain, Tentang, Bandingkan, Rumus</em>, serta dokumentasi PRD v1.3 dan panduan presentasi.</td>
+        <td><span class="badge-done">Selesai</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. Kesimpulan</h2>
+  <p>
+    Pada akhir <strong>Progress 2</strong>, seluruh target pengayaan materi pembelajaran—yaitu penambahan 2 contoh penerapan nyata
+    di masing-masing topik (total 6 simulasi fisika nyata), sinkronisasi rumus matematika KaTeX secara langsung, integrasi
+    ke-6 contoh nyata ke dalam Mode Misi, serta penyempurnaan visual dan audio—telah selesai dan siap untuk dilakukan
+    <em>commit</em> repositori maupun dipresentasikan sebagai media pembelajaran Fisika Dasar.
+  </p>
+
+  <div class="footer-note">
+    WAVE ADVENTURE v1.3 • Laporan Progress 2 • Sevyra Nanda Octavianti (F11202600253)
+  </div>
+</main>
+
+</body>
+</html>
